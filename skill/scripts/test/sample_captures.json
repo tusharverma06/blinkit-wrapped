@@ -1,0 +1,17 @@
+[
+  {
+    "pageUrl": "https://blinkit.com/orders",
+    "url": "https://blinkit.com/v1/orders",
+    "body": "{\"response\":{\"snippets\":[{\"widget_type\":\"order_history_v2\",\"data\":{\"items\":[{\"tracking\":{\"common_attributes\":{\"order_id\":\"900\",\"order_status\":\"DELIVERED\",\"deeplink\":\"x?cart_id=5\"}},\"data\":{\"subtitle\":{\"text\":\"12 Nov, 4:48 pm\"},\"left_underlined_subtitle\":{\"text\":\"₹412\"},\"title\":{\"text\":\"DELIVERED\"}}}]},\"names\":[{\"accessibility_text\":{\"text\":\"Amul Gold Milk 1L\"}},{\"accessibility_text\":{\"text\":\"Bread\"}}]}]}}"
+  },
+  {
+    "pageUrl": "https://blinkit.com/orders",
+    "url": "https://blinkit.com/v1/orders",
+    "body": "{\"response\":{\"snippets\":[{\"widget_type\":\"order_history_v2\",\"data\":{\"items\":[{\"tracking\":{\"common_attributes\":{\"order_id\":\"800\",\"order_status\":\"DELIVERED\",\"deeplink\":\"x?cart_id=4\"}},\"data\":{\"subtitle\":{\"text\":\"3 Oct, 9:00 am\"},\"left_underlined_subtitle\":{\"text\":\"₹300\"},\"title\":{\"text\":\"DELIVERED\"}}}]},\"names\":[{\"accessibility_text\":{\"text\":\"Amul Gold Milk 1L\"}}]}]}}"
+  },
+  {
+    "pageUrl": "https://blinkit.com/orders",
+    "url": "https://blinkit.com/v1/orders",
+    "body": "{\"response\":{\"snippets\":[{\"widget_type\":\"order_history_v2\",\"data\":{\"items\":[{\"tracking\":{\"common_attributes\":{\"order_id\":\"850\",\"order_status\":\"CANCELLED\",\"deeplink\":\"x?cart_id=6\"}},\"data\":{\"subtitle\":{\"text\":\"5 Oct, 1:00 am\"},\"left_underlined_subtitle\":{\"text\":\"₹999\"},\"title\":{\"text\":\"CANCELLED\"}}}]},\"names\":[{\"accessibility_text\":{\"text\":\"Chips\"}}]}]}}"
+  }
+]

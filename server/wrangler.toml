@@ -1,0 +1,16 @@
+name = "blinkit-wrapped-api"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[[r2_buckets]]
+binding = "CARDS"
+bucket_name = "blinkit-wrapped-cards"
+
+# Verify this block against your installed wrangler version before deploying.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+[vars]
+PUBLIC_BASE = "https://cards.example.com"

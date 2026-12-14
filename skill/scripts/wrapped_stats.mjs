@@ -1,0 +1,237 @@
+// Blinkit Wrapped stats (v2). Runs locally; no network.
+// Inputs: captures.json from the capture step (list pages + optional order-detail responses).
+// Output: payload.json with aggregates only. No name, region, order IDs, addresses, or receipts.
+//
+// Usage: node wrapped_stats.mjs --year 2026 --in captures.json --out payload.json
+
+process.env.TZ = "Asia/Kolkata"; // every date and hour is IST
+
+import { readFileSync, writeFileSync } from "node:fs";
+import { parseCapture, inferBlinkitYears } from "./lib/parsers.js";
+import { parseOrderDetail } from "./lib/detail.js";
+import { categorize, buildMatchers } from "./lib/categorize.js";
+
+const MAX_ENTRIES = 5000;
+const MAX_BODY = 8 * 1024 * 1024;
+const IST_OFFSET_MS = 19800000;
+const DAY_MS = 86400000;
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+const fail = (msg) => { console.error(`error: ${msg}`); process.exit(2); };
+
+function parseArgs(argv) {
+  const out = {};
+  for (let i = 0; i < argv.length; i += 2) {
+    const k = argv[i], v = argv[i + 1];
+    if (!k || !k.startsWith("--") || v === undefined) fail("bad arguments");
+    out[k.slice(2)] = v;
+  }
+  return out;
+}
+
+const args = parseArgs(process.argv.slice(2));
+const year = Number(args.year);
+if (!Number.isInteger(year) || year < 2000 || year > new Date().getFullYear()) fail("year out of range");
+if (!args.in || !args.out) fail("--in and --out are required");
+
+let entries;
+try { entries = JSON.parse(readFileSync(args.in, "utf8")); } catch { fail("cannot read input"); }
+if (!Array.isArray(entries) || entries.length > MAX_ENTRIES) fail("bad input");
+
+// 1) Read captures. List pages carry totals, status, product thumbnails and
+//    "Arrived in N minutes". Detail responses add exact lines, bill and year.
+const listOrders = {};
+const details = {};
+for (const e of entries) {
+  if (!e || typeof e.url !== "string" || typeof e.body !== "string" || e.body.length > MAX_BODY) continue;
+  let json;
+  try { json = JSON.parse(e.body); } catch { continue; }
+
+  if (/order_details/.test(e.url)) {
+    const id = (e.url.match(/order_details\/(\d+)/) || [])[1];
+    const d = parseOrderDetail(json);
+    if (id && d) details[id] = d;
+    continue;
+  }
+
+  const parsed = parseCapture(e.url, e.body, typeof e.pageUrl === "string" ? e.pageUrl : "");
+  if (!parsed || parsed.platform !== "blinkit") continue;
+  // Arrival minutes live on each order's title in the list response.
+  const arrivedById = {};
+  const moreById = {}; // "+N" tile: products beyond the visible thumbnails
+  for (const sn of json?.response?.snippets || []) {
+    if (!/order_history/i.test(sn.widget_type || "")) continue;
+    for (const it of sn?.data?.items || []) {
+      const id = it?.tracking?.common_attributes?.order_id;
+      const m = String(it?.data?.title?.text || "").match(/Arrived in (\d+) minute/i);
+      if (id && m) arrivedById[String(id)] = +m[1];
+    }
+    const orderId = (JSON.stringify(sn).match(/"order_id":\s*"?(\d+)/) || [])[1];
+    const more = JSON.stringify(sn).match(/"\+ ?(\d+)"/);
+    if (orderId && more) {
+      moreById[orderId] = +more[1];
+    }
+  }
+  for (const o of parsed.orders) {
+    listOrders[o.id] = { ...listOrders[o.id], ...o, arrivedMin: arrivedById[o.id] ?? null, moreItems: moreById[o.id] ?? 0 };
+  }
+}
+
+// 2) Dates. Detail gives the full date; list needs the year inferred.
+const list = Object.values(listOrders);
+inferBlinkitYears(list);
+
+const orders = list.map((o) => {
+  const d = details[o.id];
+  return {
+    id: o.id,
+    status: o.status,
+    placedMs: d?.placed_at_ms ?? o.ts,
+    total: d?.bill?.["Bill total"] ?? o.total,
+    billed: d ? { mrp: d.bill?.MRP ?? null, total: d.bill?.["Bill total"] ?? null } : null,
+    arrivedMin: d?.delivery_minutes ?? o.arrivedMin,
+    listNames: (o.items || []).map((i) => i.name),
+    moreItems: o.moreItems || 0,
+    lines: d ? d.lines : null,
+  };
+}).filter((o) => o.placedMs);
+
+const inYear = orders.filter((o) => new Date(o.placedMs).getFullYear() === year);
+const live = inYear.filter((o) => o.status !== "cancelled");
+if (live.length === 0) fail(`no Blinkit orders found for ${year}`);
+const sorted = [...live].sort((a, b) => a.placedMs - b.placedMs);
+
+// 3) Money. Cancelled = 0. Refunds are not in any response seen yet, so none are subtracted.
+const spend = (o) => Math.max(0, o.total || 0);
+const amounts = live.map(spend).sort((a, b) => a - b);
+const total = amounts.reduce((s, x) => s + x, 0);
+const median = (arr) => (arr.length ? arr[Math.floor(arr.length / 2)] : null);
+const medianOrder = amounts.length % 2
+  ? amounts[(amounts.length - 1) / 2]
+  : Math.round((amounts[amounts.length / 2 - 1] + amounts[amounts.length / 2]) / 2);
+const biggest = live.reduce((b, o) => (spend(o) > spend(b) ? o : b));
+const smallest = live.reduce((b, o) => (spend(o) < spend(b) ? o : b));
+
+// 4) Days, streaks and gaps (IST calendar days).
+const dayNum = (ms) => Math.floor((ms + IST_OFFSET_MS) / DAY_MS);
+// Calendar date in IST, not UTC: a 1 am order must not report the previous day.
+const istDate = (ms) => new Date(ms + IST_OFFSET_MS).toISOString().slice(0, 10);
+const perDay = new Map();
+for (const o of live) perDay.set(dayNum(o.placedMs), (perDay.get(dayNum(o.placedMs)) || 0) + 1);
+const days = [...perDay.keys()].sort((a, b) => a - b);
+let best = 0, cur = 0, prev = null;
+for (const d of days) { cur = prev !== null && d - prev === 1 ? cur + 1 : 1; best = Math.max(best, cur); prev = d; }
+
+const gaps = [];
+for (let i = 1; i < sorted.length; i++) gaps.push(dayNum(sorted[i].placedMs) - dayNum(sorted[i - 1].placedMs));
+gaps.sort((a, b) => a - b);
+const medianGap = median(gaps);
+
+const daysCovered = dayNum(sorted[sorted.length - 1].placedMs) - dayNum(sorted[0].placedMs); // span between first and last order
+const ordersPerWeek = Math.round((live.length / (daysCovered / 7)) * 10) / 10;
+
+// 5) Hours and weekdays.
+const hourOf = (ms) => new Date(ms).getHours();
+const inLateWindow = (h) => h >= 23 || h < 5; // 11 pm to 5 am
+const lateNight = live.filter((o) => inLateWindow(hourOf(o.placedMs))).length;
+const hourCounts = new Array(24).fill(0);
+for (const o of live) hourCounts[hourOf(o.placedMs)]++;
+const busiestHour = hourCounts.indexOf(Math.max(...hourCounts));
+const dayCounts = new Array(7).fill(0);
+for (const o of live) dayCounts[new Date(o.placedMs).getDay()]++;
+const busiestWeekday = WEEKDAYS[dayCounts.indexOf(Math.max(...dayCounts))];
+const latestHour = hourOf(sorted[sorted.length - 1].placedMs);
+
+// 6) Delivery times: list text covers every order that has it.
+const minutes = live.map((o) => o.arrivedMin).filter((m) => m != null && m >= 0).sort((a, b) => a - b);
+const deliveryStats = minutes.length
+  ? { median: median(minutes), fastest: minutes[0], slowest: minutes[minutes.length - 1], count: minutes.length }
+  : { median: null, fastest: null, slowest: null, count: 0 };
+const fastestOrder = live.filter((o) => o.arrivedMin != null).sort((a, b) => a.arrivedMin - b.arrivedMin)[0] || null;
+
+// 7) Months.
+const monthly = Array.from({ length: 12 }, (_, i) => ({ m: i + 1, spend: 0, orders: 0 }));
+for (const o of live) {
+  const m = new Date(o.placedMs).getMonth();
+  monthly[m].spend += spend(o);
+  monthly[m].orders++;
+}
+monthly.forEach((m) => (m.spend = Math.round(m.spend)));
+const busiestMonth = monthly.reduce((b, m) => (m.spend > b.spend ? m : b)).m;
+
+// 8) Products. Repeats are counted by normalized name, so "Pack of 2" variants count separately.
+const nameKey = (n) => n.toLowerCase().replace(/\s+/g, " ").trim();
+const productOrders = new Map();
+let itemThumbs = 0;
+for (const o of live) {
+  const seen = new Set();
+  itemThumbs += o.moreItems;
+  for (const name of o.listNames) {
+    itemThumbs++;
+    const k = nameKey(name);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    const p = productOrders.get(k) || { name, orders: 0 };
+    p.orders++;
+    productOrders.set(k, p);
+  }
+}
+const ranked = [...productOrders.values()].sort((a, b) => b.orders - a.orders);
+const topProduct = ranked[0] ? { name: ranked[0].name, orders: ranked[0].orders } : null;
+const mostRepeated = topProduct && topProduct.orders > 1 ? topProduct : null;
+const itemsPerOrder = Math.round((itemThumbs / live.length) * 10) / 10;
+
+// 9) Detail-only values. Null unless every order has a detail capture.
+const fullDetail = live.every((o) => o.lines);
+let saved = null;
+if (live.some((o) => o.billed && o.billed.mrp != null && o.billed.total != null)) {
+  const withBill = live.filter((o) => o.billed && o.billed.mrp != null);
+  saved = withBill.reduce((s, o) => s + (o.billed.mrp - o.billed.total), 0);
+}
+const units = fullDetail ? live.reduce((s, o) => s + o.lines.reduce((x, l) => x + (l.qty || 0), 0), 0) : null;
+
+const payload = {
+  v: 2,
+  year,
+  currency: "INR",
+  total_spent: Math.round(total),
+  order_count: live.length,
+  avg_order: Math.round(total / live.length),
+  median_order: medianOrder,
+  smallest_order: Math.round(spend(smallest)),
+  biggest_order: { amount: Math.round(spend(biggest)), date: istDate(biggest.placedMs) },
+  first_order_date: istDate(sorted[0].placedMs),
+  last_order_date: istDate(sorted[sorted.length - 1].placedMs),
+  days_covered: daysCovered,
+  longest_streak_days: best,
+  median_gap_days: medianGap,
+  orders_per_week: ordersPerWeek,
+  max_orders_one_day: Math.max(...perDay.values()),
+  late_night_orders: lateNight,
+  busiest_hour: busiestHour,
+  busiest_weekday: busiestWeekday,
+  latest_order_hour: latestHour,
+  fastest_delivery: deliveryStats.fastest,
+  slowest_delivery: deliveryStats.slowest,
+  median_delivery: deliveryStats.median,
+  fastest_order: fastestOrder ? { minutes: fastestOrder.arrivedMin, product: fastestOrder.listNames[0] || null, date: istDate(fastestOrder.placedMs) } : null,
+  top_product: topProduct,
+  most_repeated: mostRepeated,
+  items_per_order: itemsPerOrder,
+  monthly,
+  busiest_month: busiestMonth,
+  saved_on_billed_order: saved,
+  units,
+};
+
+// Coverage stays local so the user can see what is complete.
+const coverage = {
+  orders_in_year: live.length,
+  orders_with_detail: live.filter((o) => o.lines).length,
+  delivery_times_found: deliveryStats.count,
+  units_exact: fullDetail,
+  note: "Fields that depend on detail are null until every order has a detail capture.",
+};
+
+writeFileSync(args.out, JSON.stringify(payload, null, 2));
+console.log(JSON.stringify({ payload, coverage }, null, 2));

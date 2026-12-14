@@ -1,0 +1,11 @@
+# order data never goes in git
+captures*.json
+payload*.json
+card-data.js
+*.png
+*.jpg
+node_modules/
+.wrangler/
+.dev.vars
+.DS_Store
+!skill/scripts/test/sample_captures.json
