@@ -101,5 +101,7 @@ P.monthly.forEach((m,i)=>{const d=document.createElement("div"),on=m.m===P.busie
  const b=document.createElement("i");b.style.height=Math.max(6,Math.round(94*m.spend/max))+"px";const e=document.createElement("em");e.textContent="JFMAMJJASOND"[i];d.append(b,e);document.getElementById("bars").append(d)});
 $("foot",P.year+" · "+P.order_count+(P.order_count===1?" ORDER":" ORDERS")+" LOGGED");
 const art=["haul","doorbell","dash"].map(k=>{const i=new Image;i.src="art/"+k+".webp";return i.decode().catch(()=>window.CARD_ERROR="missing artwork: "+k)});
-Promise.all([...art,document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>0))]).then(()=>window.CARD_READY=true);
+Promise.all([...art,document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>0))]).then(()=>{
+ for(const b of document.querySelectorAll(".tile b")){let z=64;while(b.scrollWidth>b.clientWidth&&z>30){b.style.fontSize=--z+"px";b.style.height="64px";b.style.paddingTop=(64-z)*.8+"px"}} // long amounts shrink to fit
+ window.CARD_READY=true});
 </script></body></html>
