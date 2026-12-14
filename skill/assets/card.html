@@ -11,7 +11,7 @@
 @font-face{font-family:InterExt;font-weight:700;src:url(fonts/Inter-ext-700.woff2)}
 @font-face{font-family:InterExt;font-weight:800;src:url(fonts/Inter-ext-800.woff2)}
 @font-face{font-family:JBM;font-weight:400;src:url(fonts/JetBrainsMono-400.woff2)}
-:root{--y:#F8CB46;--ink:#1F1F1F;--brown:#5B4B12;--cream:#FFFDF2;--sans:Inter,InterExt,sans-serif;--mono:JBM,Inter,InterExt,monospace}
+:root{--y:#F8CB46;--ink:#1F1F1F;--brown:#5B4B12;--kraft:#F6E3C0;--sans:Inter,InterExt,sans-serif;--mono:JBM,Inter,InterExt,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 body{width:1080px;height:1350px;font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
 .card{position:relative;width:1080px;height:1350px;overflow:hidden;padding:0 76px;
@@ -36,10 +36,13 @@ body{width:1080px;height:1350px;font-family:var(--sans);color:var(--ink);-webkit
 .strip .c b{display:block;font-size:68px;line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--y)}
 .strip .c span{display:block;margin-top:10px;font:400 18px var(--mono);color:#a9a9a9}
 .tiles{top:741px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.tile{height:177px;border-radius:24px;background:var(--cream);padding:24px 25px;box-shadow:0 6px 18px rgba(120,85,0,.12)}
+.tile{position:relative;isolation:isolate;overflow:hidden;height:177px;border-radius:24px;background:var(--kraft);padding:24px 25px;box-shadow:0 6px 18px rgba(120,85,0,.12)}
+/* kraft-bag artwork: paper is white in the files, so multiply leaves only the ink */
+.tile::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.42;mix-blend-mode:multiply;-webkit-mask:linear-gradient(100deg,rgba(0,0,0,.3) 35%,#000 88%);background:var(--art) var(--at)/430px auto}
 .tile b{display:block;font-size:64px;line-height:1;font-weight:800;letter-spacing:-.045em;white-space:nowrap}
 .tile small{font-size:27px;font-weight:700;letter-spacing:-.01em;margin-left:5px}
-.tile p{margin-top:12px;font-size:22px;line-height:1.27;color:var(--brown)}
+.tile p{margin-top:12px;font-size:22px;font-weight:600;line-height:1.27;letter-spacing:-.01em}
+.tile b,.tile p{text-shadow:0 0 3px var(--kraft),0 0 6px var(--kraft),0 0 10px var(--kraft)}
 .facts{top:938px;border-top:1px solid rgba(91,75,18,.28);display:grid;grid-template-columns:repeat(4,1fr)}
 .fact{height:90px;padding:18px 0 0 22px;border-left:1px solid rgba(91,75,18,.28)}
 .fact:first-child{border:0;padding-left:6px}
@@ -71,7 +74,7 @@ body{width:1080px;height:1350px;font-family:var(--sans);color:var(--ink);-webkit
 <div class="abs total" style="top:316px"><span>₹</span><div id="total"></div></div>
 <div class="abs meta" style="top:490px"><b id="orders"></b> · <span id="pace"></span></div>
 <div class="abs strip"><div class="photo" id="photo"></div><div style="margin-left:26px;min-width:0"><div class="k" id="sk"></div><div class="n" id="sn"></div></div><div class="c"><b id="sc"></b><span id="su"></span></div></div>
-<div class="abs tiles"><div class="tile"><b id="big"></b><p>Biggest single<br>order</p></div><div class="tile"><b><span id="streak"></span><small id="sd"></small></b><p>Longest streak<br>of delivery days</p></div><div class="tile"><b><span id="med"></span><small>min</small></b><p>Median time from<br>tap to doorbell</p></div></div>
+<div class="abs tiles"><div class="tile" style="--art:url(art/haul.webp);--at:78% 0"><b id="big"></b><p>Biggest single<br>order</p></div><div class="tile" style="--art:url(art/doorbell.webp);--at:26% 0"><b><span id="streak"></span><small id="sd"></small></b><p>Longest streak<br>of delivery days</p></div><div class="tile" style="--art:url(art/dash.webp);--at:8% 0"><b><span id="med"></span><small>min</small></b><p>Median time from<br>tap to doorbell</p></div></div>
 <div class="abs facts"><div class="fact"><b id="avg"></b><span>AVG ORDER</span></div><div class="fact"><b><span id="late" style="all:unset"></span> <small id="of"></small></b><span>AFTER 11PM / 5AM</span></div><div class="fact"><b id="day"></b><span>BUSIEST DAY</span></div><div class="fact"><b id="ipo"></b><span>ITEMS / ORDER</span></div></div>
 <div class="abs row" style="top:1055px"><div class="label">SPEND, MONTH BY MONTH</div><div class="mono" style="font-size:18px" id="hour"></div></div>
 <div class="abs bars" id="bars"></div>
@@ -97,5 +100,6 @@ P.monthly.forEach((m,i)=>{const d=document.createElement("div"),on=m.m===P.busie
  if(on){const u=document.createElement("u");u.textContent="₹"+inr(m.spend);d.append(u)}
  const b=document.createElement("i");b.style.height=Math.max(6,Math.round(94*m.spend/max))+"px";const e=document.createElement("em");e.textContent="JFMAMJJASOND"[i];d.append(b,e);document.getElementById("bars").append(d)});
 $("foot",P.year+" · "+P.order_count+(P.order_count===1?" ORDER":" ORDERS")+" LOGGED");
-Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>0))]).then(()=>window.CARD_READY=true);
+const art=["haul","doorbell","dash"].map(k=>{const i=new Image;i.src="art/"+k+".webp";return i.decode().catch(()=>window.CARD_ERROR="missing artwork: "+k)});
+Promise.all([...art,document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>0))]).then(()=>window.CARD_READY=true);
 </script></body></html>
