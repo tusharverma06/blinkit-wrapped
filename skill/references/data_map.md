@@ -50,4 +50,6 @@ Condoms, period care, medicine, pregnancy tests, tobacco and similar items (`scr
 ## Known issues
 
 - **Product identity is by name.** "Pepsi Zero Sugar Soft Drink - Pack of 2" and "Pepsi Zero Sugar Soft Drink" are treated as different products. The sample's "none, all one-offs" result depends on that.
-- **Cancelled orders and refunds** have not appeared in any response yet. Cancelled orders are excluded by status. Refunds are not subtracted until a real example shows how they appear.
+- **Cancelled orders** are excluded by status.
+- **Returns and exchanges** are separate rows ("Return completed", "Exchange completed") with no order date and no amount. They are not counted as orders. The refund cannot be subtracted, so the total can be higher than what the user paid in the end.
+- **Dates:** this year's orders read "12 Nov, 4:48 pm"; earlier years read "12 Nov 2025" with no time. Hour-based stats are null and hour-based tags cannot be won for earlier years.

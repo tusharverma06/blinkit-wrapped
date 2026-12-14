@@ -88,6 +88,7 @@ const orders = list.map((o) => {
     id: o.id,
     status: o.status,
     placedMs: d?.placed_at_ms ?? o.ts,
+    timed: !!d?.placed_at_ms || !!o.dateParts?.timed,
     total: d?.bill?.["Bill total"] ?? o.total,
     billed: d ? { mrp: d.bill?.MRP ?? null, total: d.bill?.["Bill total"] ?? null } : null,
     arrivedMin: d?.delivery_minutes ?? o.arrivedMin,
@@ -132,7 +133,8 @@ const medianGap = median(gaps);
 const daysCovered = dayNum(sorted[sorted.length - 1].placedMs) - dayNum(sorted[0].placedMs); // span between first and last order
 const ordersPerWeek = Math.round((live.length / (Math.max(daysCovered, 7) / 7)) * 10) / 10;
 
-// 5) Hours and weekdays.
+// 5) Hours and weekdays. Blinkit drops the time of day from earlier years' orders, so hours are null there.
+const timed = live.every((o) => o.timed);
 const hourOf = (ms) => new Date(ms).getHours();
 const inLateWindow = (h) => h >= 23 || h < 5; // 11 pm to 5 am
 const lateNight = live.filter((o) => inLateWindow(hourOf(o.placedMs))).length;
@@ -200,7 +202,7 @@ const tags = rankTags({
   count: live.length,
   orders: live.map((o) => {
     const d = new Date(o.placedMs);
-    return { hour: d.getHours(), weekday: d.getDay(), month: d.getMonth() + 1, names: o.listNames.filter((n) => !isPrivate(n)) };
+    return { hour: timed ? d.getHours() : NaN, weekday: d.getDay(), month: d.getMonth() + 1, names: o.listNames.filter((n) => !isPrivate(n)) };
   }),
   perWeek: ordersPerWeek,
   maxPerDay: Math.max(...perDay.values()),
@@ -241,10 +243,10 @@ const payload = {
   median_gap_days: medianGap,
   orders_per_week: ordersPerWeek,
   max_orders_one_day: Math.max(...perDay.values()),
-  late_night_orders: lateNight,
-  busiest_hour: busiestHour,
+  late_night_orders: timed ? lateNight : null,
+  busiest_hour: timed ? busiestHour : null,
   busiest_weekday: busiestWeekday,
-  latest_order_hour: latestHour,
+  latest_order_hour: timed ? latestHour : null,
   fastest_delivery: deliveryStats.fastest,
   slowest_delivery: deliveryStats.slowest,
   median_delivery: deliveryStats.median,

@@ -20,7 +20,7 @@ Needs Node 18 or newer and a Chromium-based browser (Chrome, Brave, Edge or Chro
 
 ## Steps
 
-1. **Confirm.** Say that a separate browser window will open, they sign in to Blinkit there, you read their orders for the year, and the card is made on their computer. Pick the year: in December use the current year, in other months use last year, and if the user names a year use that. Ask for a go-ahead.
+1. **Confirm.** Say that a separate browser window will open, they sign in to Blinkit there, you read their orders for the year, and the card is made on their computer. Pick the year: in December use the current year, in other months use last year, and if the user names a year use that. Blinkit shows no time of day for earlier years, so those cards show the most orders in one day instead of late-night orders; say so. Ask for a go-ahead.
 
 2. **Work folder.** Make a private temporary folder outside this skill and outside any git repository (`mktemp -d`). Use it for `captures.json` and `payload.json`.
 

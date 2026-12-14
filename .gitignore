@@ -9,3 +9,4 @@ node_modules/
 .dev.vars
 .DS_Store
 !skill/scripts/test/sample_captures.json
+!docs/*.jpg

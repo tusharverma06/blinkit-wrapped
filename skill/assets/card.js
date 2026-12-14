@@ -11,7 +11,9 @@ const ph=document.getElementById("photo");
 if(t&&window.PHOTO){const i=new Image;i.src=window.PHOTO;ph.append(i)}else ph.textContent=S[1][0];
 $("big","₹"+inr(P.biggest_order.amount));$("streak",P.longest_streak_days);$("sd",P.longest_streak_days===1?"day":"days");$("med",P.median_delivery??"—");
 $("avg","₹"+inr(P.avg_order));$("late",P.late_night_orders);$("of","of "+P.order_count);$("day",P.busiest_weekday.slice(0,3));$("weekday",P.busiest_weekday);$("ipo",P.items_per_order);
-$("hour",(P.busiest_hour%12||12)+(P.busiest_hour<12?" am":" pm")+" · busiest hour");
+if(P.late_night_orders==null){ // earlier years come without a time of day
+ const l=document.getElementById("latelabel");l.innerText=l.dataset.alt;$("late",P.max_orders_one_day);$("of",n(P.max_orders_one_day,"order"));document.getElementById("moon")?.remove()}
+else $("hour",(P.busiest_hour%12||12)+(P.busiest_hour<12?" am":" pm")+" · busiest hour");
 const max=Math.max(...P.monthly.map(m=>m.spend));
 P.monthly.forEach((m,i)=>{const d=document.createElement("div"),on=m.m===P.busiest_month;d.className="m"+(on?" on":"");
  if(on){const u=document.createElement("u");u.textContent="₹"+inr(m.spend);d.append(u)}

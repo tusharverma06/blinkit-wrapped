@@ -27,16 +27,17 @@ const rupees = (txt) => {
 
 // ---------- Blinkit (layout / widget response) ----------
 export function parseBlinkitDate(text) {
-  // "12 Nov, 4:48 pm"  or  "12 Nov 2025, 4:48 pm"
-  const m = String(text || "").match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*,?\s*(\d{4})?,?\s*(\d{1,2}):(\d{2})\s*([ap]m)?/i);
-  if (!m) return null;
-  let h = +m[4];
+  // This year: "12 Nov, 4:48 pm". Earlier years: "12 Nov 2025", with no time.
+  const m = String(text || "").match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*,?\s*(\d{4})?(?:,?\s*(\d{1,2}):(\d{2})\s*([ap]m)?)?/i);
+  if (!m || (!m[3] && !m[4])) return null;
+  const timed = m[4] !== undefined;
+  let h = timed ? +m[4] : 12; // noon keeps the order on its own day
   const ap = (m[6] || "").toLowerCase();
   if (ap === "pm" && h < 12) h += 12;
   if (ap === "am" && h === 12) h = 0;
   const mon = MONTHS[m[2].toLowerCase()];
   if (mon === undefined) return null;
-  return { day: +m[1], month: mon, year: m[3] ? +m[3] : null, hour: h, minute: +m[5] };
+  return { day: +m[1], month: mon, year: m[3] ? +m[3] : null, hour: h, minute: +(m[5] || 0), timed };
 }
 
 function findAll(node, pred, out = []) {

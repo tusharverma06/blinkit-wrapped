@@ -17,18 +17,24 @@ const script = (n) => new URL(`../${n}`, import.meta.url).pathname;
 const MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const YEAR = new Date().getFullYear() - 1; // last year is always complete
 
-// One made-up order in the shape of Blinkit's list response.
+// One made-up order in the shape of Blinkit's list response. Like the real site,
+// this year's dates have a time and no year; earlier ones have a year and no time.
+const dateText = (at) => `${String(at.getDate()).padStart(2, "0")} ${MONTH[at.getMonth()]}` + (at.getFullYear() === new Date().getFullYear()
+  ? `, ${at.getHours() % 12 || 12}:${String(at.getMinutes()).padStart(2, "0")} ${at.getHours() < 12 ? "am" : "pm"}` : ` ${at.getFullYear()}`);
 let nextId = 1000;
 const order = ({ at, total = 300, items = ["Plain Thing"], min = 12, status = "DELIVERED" }) => ({
   widget_type: "order_history_container_vr",
   data: { items: [
     { tracking: { common_attributes: { order_id: String(nextId++), order_status: status } }, data: {
       title: { text: status === "CANCELLED" ? "Cancelled" : `Arrived in ${min} minutes` },
-      subtitle: { text: `${at.getDate()} ${MONTH[at.getMonth()]} ${at.getFullYear()}, ${at.getHours() % 12 || 12}:${String(at.getMinutes()).padStart(2, "0")} ${at.getHours() < 12 ? "am" : "pm"}` },
+      subtitle: { text: dateText(at) },
       left_underlined_subtitle: { text: `₹${total}` } } },
     { data: { horizontal_item_list: items.map((text) => ({ data: { image: { url: null, accessibility_text: { text } } } })) } },
   ] },
 });
+// Returns and exchanges are rows too: the date sits where the total goes.
+const returned = (at) => ({ widget_type: "order_history_container_vr", data: { items: [{ tracking: { common_attributes: { order_id: String(nextId++), order_status: "DELIVERED" } },
+  data: { title: { text: "Return completed" }, left_underlined_subtitle: { text: dateText(at) } } }] } });
 const page = (snippets, next = null) => ({ response: { snippets, pagination: next ? { next_url: next } : {} } });
 const stats = (orders, year = YEAR) => {
   writeFileSync(join(dir, "c.json"), JSON.stringify([{ url: "https://blinkit.com/v1/layout/order_history", pageUrl: "", body: JSON.stringify(page(orders)) }]));
@@ -90,6 +96,8 @@ const one = stats([order({ at: new Date(YEAR, 5, 1, 1, 5), items: ["Condom"] })]
 assert.equal(one.tag.name, "Still Warming Up");
 assert.equal(one.fastest_order, null);
 assert.equal(one.biggest_order.date, `${YEAR}-06-01`);
+assert.equal(one.late_night_orders, null); // no time of day for earlier years
+assert.equal(stats([order({ at: new Date(), total: 250 }), returned(new Date())], YEAR + 1).total_spent, 250);
 render(one, "one.png");
 // A window-size mismatch once made about half the cards come out tiled.
 for (let i = 0; i < 6; i++) { render(one, "again.png"); assert(readFileSync(join(dir, "again.png")).equals(readFileSync(join(dir, "one.png"))), "the same card drew differently"); }
@@ -100,8 +108,12 @@ console.log("ok  cards draw");
 // 4. The collector against a page that behaves like Blinkit's: it keeps its own
 // reference to fetch from before load, needs a sign-in, and loads 10 orders per scroll.
 const all = [];
-for (let i = 0; i < 45; i++) all.push(order({ at: new Date(YEAR, 11, 28 - i * 10, 12), status: i === 3 ? "CANCELLED" : "DELIVERED" }));
-const expected = all.filter((_, i) => new Date(YEAR, 11, 28 - i * 10).getFullYear() === YEAR).length;
+// Newest first, 10 days apart, for almost three years. Order ids must grow over time.
+const now = new Date(), when = (i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - i * 10, 12);
+nextId = 5000;
+for (let i = 99; i >= 0; i--) all.unshift(order({ at: when(i), status: i === 40 ? "CANCELLED" : "DELIVERED" }));
+const expected = (y) => all.filter((_, i) => when(i).getFullYear() === y && i !== 40).length;
+const pagesFor = (y) => Math.ceil((all.findIndex((_, i) => when(i).getFullYear() < y) + 1) / 10);
 let signedIn = false, stallAfter = Infinity, served = 0;
 const html = `<body><div id=a></div><script>const f=window.fetch;let next="/v1/layout/order_history?c=0",busy=false;
 async function more(){if(busy||!next)return;busy=true;const r=await f(next);if(r.status!==200){document.body.innerHTML="<button>Login</button>";setTimeout(()=>f("/signin").then(()=>location.href="/home"),1500);return}
@@ -122,14 +134,18 @@ const server = createServer((q, r) => {
   r.end(html);
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const collect = (out) => new Promise((done) => {
-  const p = spawn("node", [script("capture.mjs"), "--year", YEAR, "--out", out, "--url", `http://127.0.0.1:${server.address().port}/account/orders`, "--stall", "6000"], { env: { ...process.env, WRAPPED_TEST: "1" } });
+const collect = (out, year = YEAR) => new Promise((done) => {
+  const p = spawn("node", [script("capture.mjs"), "--year", year, "--out", out, "--url", `http://127.0.0.1:${server.address().port}/account/orders`, "--stall", "6000"], { env: { ...process.env, WRAPPED_TEST: "1" } });
   let text = ""; p.stdout.on("data", (d) => (text += d)); p.stderr.on("data", (d) => (text += d)); p.on("exit", (code) => done({ code, text }));
 });
-const full = await collect(join(dir, "full.json"));
-assert.equal(full.code, 0, full.text);
-execFileSync("node", [script("wrapped_stats.mjs"), "--year", YEAR, "--in", join(dir, "full.json"), "--out", join(dir, "full-p.json")]);
-assert.equal(JSON.parse(readFileSync(join(dir, "full-p.json"), "utf8")).order_count, expected - 1); // one was cancelled
+for (const y of [YEAR + 1, YEAR]) {
+  served = 0;
+  const full = await collect(join(dir, "full.json"), y);
+  assert.equal(full.code, 0, full.text);
+  assert(served <= pagesFor(y) + 1, `${y}: read ${served} pages, needed ${pagesFor(y)}`); // must not wander into older years
+  execFileSync("node", [script("wrapped_stats.mjs"), "--year", y, "--in", join(dir, "full.json"), "--out", join(dir, "full-p.json")]);
+  assert.equal(JSON.parse(readFileSync(join(dir, "full-p.json"), "utf8")).order_count, expected(y));
+}
 assert.equal(statSync(join(dir, "full.json")).mode & 0o77, 0);
 served = 0; stallAfter = 2;
 const cut = await collect(join(dir, "cut.json"));

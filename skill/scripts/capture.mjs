@@ -50,7 +50,7 @@ function progress() {
   for (const p of pages.values()) for (const o of parseBlinkit(JSON.parse(p.body)).orders) byId.set(o.id, o);
   const orders = inferBlinkitYears([...byId.values()]).filter((o) => o.dateParts);
   const yearOf = (o) => o.dateParts.year || new Date(o.ts).getFullYear();
-  return { inYear: orders.filter((o) => yearOf(o) === year).length, passed: orders.some((o) => yearOf(o) < year) };
+  return { inYear: orders.filter((o) => yearOf(o) === year && o.status !== "cancelled").length, passed: orders.some((o) => yearOf(o) < year) };
 }
 
 let browser;
