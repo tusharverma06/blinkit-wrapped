@@ -1,4 +1,4 @@
-// Blinkit Wrapped stats (v2). Runs locally; no network.
+// Blinkit Wrapped stats (v3). Runs locally; no network.
 // Inputs: captures.json from the capture step (list pages + optional order-detail responses).
 // Output: payload.json with aggregates only. No name, region, order IDs, addresses, or receipts.
 //
@@ -9,7 +9,8 @@ process.env.TZ = "Asia/Kolkata"; // every date and hour is IST
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseCapture, inferBlinkitYears } from "./lib/parsers.js";
 import { parseOrderDetail } from "./lib/detail.js";
-import { categorize, buildMatchers } from "./lib/categorize.js";
+import { isPrivate } from "./lib/private_items.js";
+import { rankTags } from "./lib/tags.js";
 
 const MAX_ENTRIES = 5000;
 const MAX_BODY = 8 * 1024 * 1024;
@@ -91,6 +92,7 @@ const orders = list.map((o) => {
     billed: d ? { mrp: d.bill?.MRP ?? null, total: d.bill?.["Bill total"] ?? null } : null,
     arrivedMin: d?.delivery_minutes ?? o.arrivedMin,
     listNames: (o.items || []).map((i) => i.name),
+    images: Object.fromEntries((o.items || []).filter((i) => i.image).map((i) => [i.name, i.image])),
     moreItems: o.moreItems || 0,
     lines: d ? d.lines : null,
   };
@@ -128,7 +130,7 @@ gaps.sort((a, b) => a - b);
 const medianGap = median(gaps);
 
 const daysCovered = dayNum(sorted[sorted.length - 1].placedMs) - dayNum(sorted[0].placedMs); // span between first and last order
-const ordersPerWeek = Math.round((live.length / (daysCovered / 7)) * 10) / 10;
+const ordersPerWeek = Math.round((live.length / (Math.max(daysCovered, 7) / 7)) * 10) / 10;
 
 // 5) Hours and weekdays.
 const hourOf = (ms) => new Date(ms).getHours();
@@ -147,7 +149,8 @@ const minutes = live.map((o) => o.arrivedMin).filter((m) => m != null && m >= 0)
 const deliveryStats = minutes.length
   ? { median: median(minutes), fastest: minutes[0], slowest: minutes[minutes.length - 1], count: minutes.length }
   : { median: null, fastest: null, slowest: null, count: 0 };
-const fastestOrder = live.filter((o) => o.arrivedMin != null).sort((a, b) => a.arrivedMin - b.arrivedMin)[0] || null;
+const firstShareable = (o) => o.listNames.find((n) => !isPrivate(n)) || null; // private items never reach the card
+const fastestOrder = live.filter((o) => o.arrivedMin != null && firstShareable(o)).sort((a, b) => a.arrivedMin - b.arrivedMin)[0] || null;
 
 // 7) Months.
 const monthly = Array.from({ length: 12 }, (_, i) => ({ m: i + 1, spend: 0, orders: 0 }));
@@ -171,13 +174,13 @@ for (const o of live) {
     const k = nameKey(name);
     if (seen.has(k)) continue;
     seen.add(k);
-    const p = productOrders.get(k) || { name, orders: 0 };
+    const p = productOrders.get(k) || { name, orders: 0, image: o.images[name] || null };
     p.orders++;
     productOrders.set(k, p);
   }
 }
-const ranked = [...productOrders.values()].sort((a, b) => b.orders - a.orders);
-const topProduct = ranked[0] ? { name: ranked[0].name, orders: ranked[0].orders } : null;
+const ranked = [...productOrders.values()].filter((p) => !isPrivate(p.name)).sort((a, b) => b.orders - a.orders);
+const topProduct = ranked[0] ? { name: ranked[0].name, orders: ranked[0].orders, image: ranked[0].image } : null;
 const mostRepeated = topProduct && topProduct.orders > 1 ? topProduct : null;
 const itemsPerOrder = Math.round((itemThumbs / live.length) * 10) / 10;
 
@@ -190,10 +193,41 @@ if (live.some((o) => o.billed && o.billed.mrp != null && o.billed.total != null)
 }
 const units = fullDetail ? live.reduce((s, o) => s + o.lines.reduce((x, l) => x + (l.qty || 0), 0), 0) : null;
 
+// 10) The tag. Private items are dropped first, so no tag can hint at one.
+const spendOn = (pick) => live.filter(pick).reduce((s, o) => s + spend(o), 0);
+const lines = live.flatMap((o) => [...new Set(o.listNames.map(nameKey))]).filter((n) => !isPrivate(n));
+const tags = rankTags({
+  count: live.length,
+  orders: live.map((o) => {
+    const d = new Date(o.placedMs);
+    return { hour: d.getHours(), weekday: d.getDay(), month: d.getMonth() + 1, names: o.listNames.filter((n) => !isPrivate(n)) };
+  }),
+  perWeek: ordersPerWeek,
+  maxPerDay: Math.max(...perDay.values()),
+  streak: best,
+  repeatDays: [...perDay.values()].filter((n) => n > 1).length / perDay.size,
+  longestGap: gaps.length ? gaps[gaps.length - 1] : 0,
+  total,
+  avg: total / live.length,
+  median: medianOrder,
+  biggest: spend(biggest),
+  under100: live.filter((o) => spend(o) < 100).length / live.length,
+  activeMonths: monthly.filter((m) => m.orders).length,
+  topMonthShare: total ? Math.max(...monthly.map((m) => m.spend)) / total : 0,
+  paydayShare: total ? spendOn((o) => new Date(o.placedMs).getDate() <= 5) / total : 0,
+  medianDelivery: deliveryStats.median,
+  topItemOrders: topProduct ? topProduct.orders : 0,
+  itemLines: lines.length,
+  distinctShare: lines.length ? new Set(lines).size / lines.length : 0,
+  singleItem: live.filter((o) => o.listNames.length + o.moreItems === 1).length / live.length,
+  itemsPerOrder,
+});
+
 const payload = {
-  v: 2,
+  v: 3,
   year,
   currency: "INR",
+  tag: { name: tags[0].name, why: tags[0].when },
   total_spent: Math.round(total),
   order_count: live.length,
   avg_order: Math.round(total / live.length),
@@ -214,7 +248,7 @@ const payload = {
   fastest_delivery: deliveryStats.fastest,
   slowest_delivery: deliveryStats.slowest,
   median_delivery: deliveryStats.median,
-  fastest_order: fastestOrder ? { minutes: fastestOrder.arrivedMin, product: fastestOrder.listNames[0] || null, date: istDate(fastestOrder.placedMs) } : null,
+  fastest_order: fastestOrder ? { minutes: fastestOrder.arrivedMin, product: firstShareable(fastestOrder), date: istDate(fastestOrder.placedMs) } : null,
   top_product: topProduct,
   most_repeated: mostRepeated,
   items_per_order: itemsPerOrder,
@@ -226,11 +260,11 @@ const payload = {
 
 // Coverage stays local so the user can see what is complete.
 const coverage = {
+  other_tags_earned: tags.slice(1, 6).map((t) => `${t.name} (${t.when})`),
   orders_in_year: live.length,
   orders_with_detail: live.filter((o) => o.lines).length,
   delivery_times_found: deliveryStats.count,
-  units_exact: fullDetail,
-  note: "Fields that depend on detail are null until every order has a detail capture.",
+  list_complete: !entries.some((e) => e && e.incomplete),
 };
 
 writeFileSync(args.out, JSON.stringify(payload, null, 2));

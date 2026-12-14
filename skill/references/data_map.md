@@ -1,10 +1,10 @@
-# Data map (payload v2)
+# Data map (payload v3)
 
-Every value on the design, its payload field, and its source. Nothing here includes a name, region, address, order ID, or receipt line.
+Every value on the design, its payload field, and its source. Nothing here includes a name, region, address, order ID, or receipt line. The payload stays on the user's computer.
 
 Source key:
 - LIST: the order-list page (every order).
-- DETAIL: the order-detail page (one per order). Values marked DETAIL are null until every order in the year has a detail capture.
+- DETAIL: the order-detail page (one per order). The collector does not open these, so DETAIL values are null. No value on the card needs them.
 
 | Design element | Field | Source | Notes |
 |---|---|---|---|
@@ -27,24 +27,26 @@ Source key:
 | Fastest run (product, minutes, date) | `fastest_order` | LIST delivery text and product | |
 | Most ordered item | `top_product` | LIST product thumbnails | Orders containing the item |
 | Most repeated item | `most_repeated` | LIST | Null if every product appears once |
-| Items per order | `items_per_order` | LIST thumbnails | 19 products across 10 orders = 1.9 |
+| Items per order | `items_per_order` | LIST thumbnails | 19 products across 10 orders = 1.9. The "+N" tile is added |
 | Units (1,284) | `units` | DETAIL quantities | Null until full detail |
 | Monthly spend and orders | `monthly` | LIST dates and totals | 12 entries, IST months |
 | Busiest month | `busiest_month` | LIST | |
 | Saved on the billed order | `saved_on_billed_order` | DETAIL bill (MRP minus bill total) | Null without detail |
-| Persona | server | `persona` | Rules below. Not sent in the payload |
+| Tag | `tag` | LIST | Sits where a name would go. Rules below |
 
-## Persona rules (server, first match wins)
+## Tag rules
 
-1. Late-night orders are at least 30% of orders: "The Late-Night Regular" (the sample gives 4 of 10, 40%)
-2. At least one order a week: "The Weekly Restocker"
-3. Average order at least ₹600: "The Big Basket"
-4. Longest streak at least 7 days: "The Never-Off Streak"
-5. Otherwise: "The Quiet Shopper"
+- All tags and their bars are in `scripts/lib/tags.js`. Names are 20 characters or fewer, so they fit the card.
+- Each tag has a bar. The shopper gets the tag whose bar they clear by the biggest margin.
+- A percentage tag also needs at least 3 matching orders.
+- Fewer than 8 orders in the year gives "Still Warming Up". No bar cleared gives "Suspiciously Normal".
+- The bars are estimates from one real account. Adjust them once more people have tried the skill.
+
+## Private items
+
+Condoms, period care, medicine, pregnancy tests, tobacco and similar items (`scripts/lib/private_items.js`) are never named on the card and never count towards a tag. The next item is used instead. They still count in totals.
 
 ## Known issues
 
 - **Product identity is by name.** "Pepsi Zero Sugar Soft Drink - Pack of 2" and "Pepsi Zero Sugar Soft Drink" are treated as different products. The sample's "none, all one-offs" result depends on that.
-- **Items per order.** The ledger on the design shows 1.0. The data gives 1.9, because it counts every product thumbnail. The design should use 1.9 or be corrected.
 - **Cancelled orders and refunds** have not appeared in any response yet. Cancelled orders are excluded by status. Refunds are not subtracted until a real example shows how they appear.
-- **Full-year coverage.** Detail-dependent values need one detail capture per order (roughly 5 to 10 minutes for 200 orders, paced).

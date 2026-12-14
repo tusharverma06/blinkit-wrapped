@@ -61,8 +61,8 @@ export function parseBlinkit(json) {
     if (!id) continue;
     const hd = header.data || {};
     const names = findAll(sn, (o) => o.accessibility_text && typeof o.accessibility_text.text === "string")
-      .map((o) => o.accessibility_text.text.trim())
-      .filter(Boolean);
+      .map((o) => ({ name: o.accessibility_text.text.trim(), image: typeof o.url === "string" ? o.url : null }))
+      .filter((i) => i.name);
     const dateText = hd.subtitle?.text || "";
     const d = parseBlinkitDate(dateText);
     let ts = null;
@@ -78,7 +78,7 @@ export function parseBlinkit(json) {
       total: rupees(hd.left_underlined_subtitle?.text),
       refund: 0,
       status: normStatus(attrs.order_status || hd.title?.text),
-      items: names.map((name) => ({ name, qty: 1 })),
+      items: names.map((i) => ({ ...i, qty: 1 })),
     });
   }
   const nextUrl = json?.response?.pagination?.next_url;

@@ -5,38 +5,48 @@ description: Creates a shareable Blinkit Wrapped card for the user's own Blinkit
 
 # Blinkit Wrapped
 
-Endpoint: `WRAPPED_ENDPOINT = https://api.example.com/v2/cards` (replace before publishing)
+Makes one PNG card on the user's own computer. Order data and stats are not uploaded anywhere.
+
+Needs Node 18 or newer and a Chromium-based browser (Chrome, Brave, Edge or Chromium).
 
 ## Rules (non-negotiable)
 
-- Only read orders from the user's own logged-in Blinkit account, in their own browser.
-- Never send names, addresses, regions, order IDs, phone numbers, or receipts to the endpoint. Only the payload from step 3 leaves the machine.
+- Only read orders from the user's own Blinkit account, signed in by the user.
+- Never upload order data, stats, or the card. The only extra request is for the product photo, from Blinkit's public image server.
 - Never store, log, or echo raw order data in chat beyond what the user needs to confirm.
-- Never copy, print, or store session tokens, cookies, or `curl` headers. If the user pastes any, tell them to log out and rotate the session, and do not use it.
+- Never ask for, copy, print, or store phone numbers, one-time codes, session tokens, cookies, or `curl` headers. The user types their sign-in straight into Blinkit's page. If they paste any of these, tell them to log out and rotate the session, and do not use it.
 - Do not call undocumented Blinkit APIs directly. Follow `references/fetch.md`.
 - If the user declines at any step, stop.
 
 ## Steps
 
-1. **Confirm.** Say what you will read (their Blinkit orders for the year), what you will send (the aggregate fields in `references/data_map.md`), and that the card will be hosted at a link they can share. Ask for the year (default: previous calendar year).
+1. **Confirm.** Say that a separate browser window will open, they sign in to Blinkit there, you read their orders for the year, and the card is made on their computer. Pick the year: in December use the current year, in other months use last year, and if the user names a year use that. Ask for a go-ahead.
 
-2. **Capture.** Follow `references/fetch.md`. Produce `captures.json`: the order-list pages and one order-detail response per order.
+2. **Work folder.** Make a private temporary folder outside this skill and outside any git repository (`mktemp -d`). Use it for `captures.json` and `payload.json`.
 
-3. **Compute.** Run from the skill folder:
+3. **Collect.** Run from the skill folder. It waits up to 10 minutes for the sign-in and then usually takes a minute or two, so run it in the background or with a long timeout.
    ```
-   node scripts/wrapped_stats.mjs --year 2026 --in captures.json --out payload.json
+   node scripts/capture.mjs --year YEAR --out WORK/captures.json
    ```
-   The script prints the payload and a coverage report. Show the user the headline values and the coverage (how many orders have detail). If coverage is incomplete, say which cards will be missing values and ask whether to continue.
+   Exit code 0 is complete. Exit code 3 means the page stopped loading part of the way: run it again before using the result.
 
-4. **Send.** POST `payload.json` as JSON to `WRAPPED_ENDPOINT`. Send nothing else.
+4. **Compute.**
+   ```
+   node scripts/wrapped_stats.mjs --year YEAR --in WORK/captures.json --out WORK/payload.json
+   ```
+   Check that `coverage.list_complete` is true. Tell the user their total, order count and tag.
 
-5. **Return.** The response is `{"url": "...", "persona": "..."}`. Show the user the persona and the link. Do not download, re-host, or modify the image.
+5. **Draw.** Save the card where the user keeps images, such as their Downloads folder.
+   ```
+   node scripts/render_card.mjs --in WORK/payload.json --out blinkit-wrapped-YEAR.png
+   ```
+   Look at the image before you show it. Give the user the file and remind them to check it before sharing.
 
-6. **Clean up.** Delete `captures.json` and `payload.json`.
+6. **Clean up.** Delete the work folder, also after a failure. Keep only the PNG.
 
-## Error handling
+## If something fails
 
-- `400`: payload failed validation. Re-run compute and check the year and totals. Do not retry blindly.
-- `429`: rate limited. Tell the user to try again in a minute.
-- `5xx`: tell the user the service is down. Retry at most once.
-- "no Blinkit orders found": confirm the user is signed in and that captures include the requested year.
+- "No Chrome, Brave, Edge or Chromium found": install one, or set `WRAPPED_BROWSER` to the path of one.
+- "browser window was closed" or "no sign-in within 10 minutes": ask whether to try again.
+- "no Blinkit orders found": confirm they signed in with the right phone number and picked the right year.
+- The user wants another tag: show `coverage.other_tags_earned`, change `tag.name` in `payload.json`, and draw again.

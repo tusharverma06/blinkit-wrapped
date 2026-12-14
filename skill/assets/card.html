@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Blinkit Wrapped</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/Inter-400.woff2)}
+@font-face{font-family:Inter;font-weight:500;src:url(fonts/Inter-500.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/Inter-600.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(fonts/Inter-700.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(fonts/Inter-800.woff2)}
+/* the rupee sign lives in the latin-ext files */
+@font-face{font-family:InterExt;font-weight:400;src:url(fonts/Inter-ext-400.woff2)}
+@font-face{font-family:InterExt;font-weight:700;src:url(fonts/Inter-ext-700.woff2)}
+@font-face{font-family:InterExt;font-weight:800;src:url(fonts/Inter-ext-800.woff2)}
+@font-face{font-family:JBM;font-weight:400;src:url(fonts/JetBrainsMono-400.woff2)}
+:root{--y:#F8CB46;--ink:#1F1F1F;--brown:#5B4B12;--cream:#FFFDF2;--sans:Inter,InterExt,sans-serif;--mono:JBM,Inter,InterExt,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1350px;font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+.card{position:relative;width:1080px;height:1350px;overflow:hidden;padding:0 76px;
+ background:radial-gradient(circle at 100% 0,#f9d873 0,rgba(248,203,70,0) 520px),#F6C94B}
+.abs{position:absolute;left:76px;right:76px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.mono{font-family:var(--mono);color:var(--brown)}
+.logo{height:41px;display:block}
+.chip{font:400 22px var(--mono);letter-spacing:.12em;color:var(--y);background:var(--ink);border-radius:99px;height:53px;padding:0 26px;display:flex;align-items:center}
+.persona{display:inline-flex;align-items:center;gap:13px;height:68px;padding:0 28px 0 22px;border-radius:99px;background:var(--ink);color:var(--y);font-size:30px;font-weight:700;letter-spacing:-.015em}
+.persona i{width:14px;height:14px;border-radius:50%;background:#54B226;box-shadow:0 0 0 4px rgba(84,178,38,.3)}
+.label{font-size:20px;font-weight:700;letter-spacing:.14em;color:var(--brown)}
+.total{display:flex;align-items:flex-start;font-weight:800;font-size:156px;line-height:1;letter-spacing:-.045em}
+.total span{font-size:84px;margin:9px 12px 0 0;line-height:1;letter-spacing:0}
+.meta{font-size:30px;letter-spacing:-.005em}
+.strip{top:547px;height:172px;border-radius:30px;background:linear-gradient(120deg,#272727,#1b1b1b);box-shadow:0 14px 34px rgba(90,65,0,.28);display:flex;align-items:center;padding:0 28px;color:#fff}
+.photo{width:128px;height:128px;border-radius:24px;background:#fff;flex:none;display:grid;place-items:center;overflow:hidden;color:#EFB61F;font-size:60px;font-weight:800}
+.photo img{width:118px;height:118px;object-fit:contain}
+.strip .k{font:400 18px var(--mono);letter-spacing:.14em;color:#a9a9a9;margin-bottom:10px}
+.strip .n{font-size:36px;font-weight:700;line-height:1.14;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.strip .c{margin-left:auto;text-align:right;flex:none;padding-left:20px}
+.strip .c b{display:block;font-size:68px;line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--y)}
+.strip .c span{display:block;margin-top:10px;font:400 18px var(--mono);color:#a9a9a9}
+.tiles{top:741px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tile{height:177px;border-radius:24px;background:var(--cream);padding:24px 25px;box-shadow:0 6px 18px rgba(120,85,0,.12)}
+.tile b{display:block;font-size:64px;line-height:1;font-weight:800;letter-spacing:-.045em;white-space:nowrap}
+.tile small{font-size:27px;font-weight:700;letter-spacing:-.01em;margin-left:5px}
+.tile p{margin-top:12px;font-size:22px;line-height:1.27;color:var(--brown)}
+.facts{top:938px;border-top:1px solid rgba(91,75,18,.28);display:grid;grid-template-columns:repeat(4,1fr)}
+.fact{height:90px;padding:18px 0 0 22px;border-left:1px solid rgba(91,75,18,.28)}
+.fact:first-child{border:0;padding-left:6px}
+.fact b{display:block;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.035em;white-space:nowrap}
+.fact small{font-size:31px;font-weight:700}
+.fact span{display:block;margin-top:9px;font:400 16.5px var(--mono);letter-spacing:.04em;color:var(--brown);white-space:nowrap}
+.bars{top:1094px;height:150px;display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.m{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font:400 17px var(--mono);color:var(--brown)}
+.m i{width:100%;border-radius:9px 9px 4px 4px;background:rgba(91,75,18,.3);min-height:6px}
+.m em{font-style:normal;margin-top:11px;line-height:20px}
+.m u{text-decoration:none;font-size:15px;color:var(--ink);margin-bottom:6px;white-space:nowrap}
+.m.on i{background:var(--ink)}.m.on em{color:var(--ink)}
+.foot{top:1256px;border-top:1px solid rgba(91,75,18,.28);padding-top:17px;font-size:19px;letter-spacing:.03em}
+</style></head><body><div class="card">
+<div class="abs row" style="top:65px"><svg class="logo" viewBox="0 0 114 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Blinkit">
+      <path d="M14.3342 7.186C16.2619 7.186 17.9832 7.66644 19.4978 8.62732C21.0262 9.57447 22.2242 10.9197 23.0917 12.663C23.9316 14.3377 24.3516 16.3075 24.3516 18.5724C24.3516 20.7687 23.9316 22.7316 23.0917 24.4612C22.2517 26.1908 21.0675 27.5429 19.5391 28.5175C17.9969 29.5058 16.2619 30 14.3342 30C12.9297 30 11.6078 29.7117 10.3685 29.1352C9.12927 28.5587 8.06901 27.7488 7.18775 26.7056V29.4852H0V0H7.18775V10.4598C8.06901 9.41661 9.12927 8.61359 10.3685 8.05079C11.6078 7.47426 12.9297 7.186 14.3342 7.186ZM12.1861 24.0494C13.2051 24.0494 14.1139 23.8161 14.9125 23.3493C15.7112 22.8826 16.3377 22.2306 16.7921 21.3933C17.2465 20.5697 17.4737 19.6294 17.4737 18.5724C17.4737 17.5429 17.2465 16.6095 16.7921 15.7721C16.3377 14.9348 15.7112 14.2828 14.9125 13.8161C14.1139 13.3493 13.2051 13.116 12.1861 13.116C11.2223 13.116 10.3617 13.3493 9.60432 13.8161C8.84699 14.269 8.2549 14.9073 7.82804 15.731C7.40118 16.5683 7.18775 17.5154 7.18775 18.5724C7.18775 19.6294 7.40118 20.5765 7.82804 21.4139C8.2549 22.2375 8.84699 22.8826 9.60432 23.3493C10.3617 23.8161 11.2223 24.0494 12.1861 24.0494Z" fill="#1F1F1F"/>
+      <path d="M25.3356 29.4852V0H32.5233V29.4852H25.3356Z" fill="#1F1F1F"/>
+      <path d="M34.5607 29.4852V7.68016H41.7071V29.4852H34.5607Z" fill="#1F1F1F"/>
+      <path d="M57.2319 7.186C58.7603 7.186 60.1372 7.5429 61.3627 8.25669C62.5882 8.95676 63.5521 9.94509 64.2544 11.2217C64.9291 12.512 65.2664 13.9739 65.2664 15.6074V29.4852H58.4092V17.2135C58.4092 16.4173 58.2508 15.7104 57.9341 15.0927C57.6312 14.4612 57.1974 13.9739 56.6329 13.6307C56.0821 13.2876 55.4349 13.116 54.6914 13.116C53.9891 13.116 53.3419 13.2876 52.7498 13.6307C52.1577 13.9602 51.6965 14.4132 51.366 14.9897C51.0218 15.5388 50.8496 16.1839 50.8496 16.9252L50.8083 29.4852H43.6619V7.68016H50.8083V10.1716C51.483 9.23816 52.3849 8.51064 53.5141 7.98902C54.6432 7.45367 55.8824 7.186 57.2319 7.186Z" fill="#1F1F1F"/>
+      <path d="M81.0597 17.2135L89.1769 29.4852H81.0597L76.3091 21.7639L74.1198 24.2965V29.4852H66.932V0H74.1198V16.2869L81.0184 7.68016H89.1356L81.0597 17.2135Z" fill="#1F1F1F"/>
+      <path d="M34.5569 0.00232667H41.7267V5.59207H34.5569V0.00232667Z" fill="#1F1F1F"/>
+      <path d="M90.3176 29.4198V7.61479H97.464V29.4198H90.3176Z" fill="#0C831F"/>
+      <path d="M112.575 23.2634L114 27.855C113.353 28.4727 112.534 28.9737 111.542 29.3581C110.564 29.7424 109.607 29.9346 108.671 29.9346C107.322 29.9346 106.117 29.6395 105.057 29.0492C103.996 28.4452 103.17 27.6079 102.578 26.5372C101.986 25.494 101.69 24.2929 101.69 22.9339V13.3183H98.819V7.61479H101.69V0.00241089H108.547V7.61479H113.071V13.3183H108.547V21.6161C108.547 22.3162 108.733 22.8859 109.105 23.3251C109.477 23.7644 109.952 23.984 110.53 23.984C110.943 23.984 111.329 23.9223 111.687 23.7987C112.045 23.6752 112.341 23.4967 112.575 23.2634Z" fill="#0C831F"/>
+      <path d="M90.2609 0.00241089H97.4307V5.59215H90.2609V0.00241089Z" fill="#0C831F"/>
+    </svg><div class="chip" id="chip"></div></div>
+<div class="abs mono" style="top:161px;font-size:20px;letter-spacing:.17em">YOUR YEAR IN GROCERIES</div>
+<div class="abs" style="top:204px"><div class="persona"><i></i><span id="persona"></span></div></div>
+<div class="abs label" style="top:302px">TOTAL SPENT</div>
+<div class="abs total" style="top:316px"><span>₹</span><div id="total"></div></div>
+<div class="abs meta" style="top:490px"><b id="orders"></b> · <span id="pace"></span></div>
+<div class="abs strip"><div class="photo" id="photo"></div><div style="margin-left:26px;min-width:0"><div class="k" id="sk"></div><div class="n" id="sn"></div></div><div class="c"><b id="sc"></b><span id="su"></span></div></div>
+<div class="abs tiles"><div class="tile"><b id="big"></b><p>Biggest single<br>order</p></div><div class="tile"><b><span id="streak"></span><small id="sd"></small></b><p>Longest streak<br>of delivery days</p></div><div class="tile"><b><span id="med"></span><small>min</small></b><p>Median time from<br>tap to doorbell</p></div></div>
+<div class="abs facts"><div class="fact"><b id="avg"></b><span>AVG ORDER</span></div><div class="fact"><b><span id="late" style="all:unset"></span> <small id="of"></small></b><span>AFTER 11PM / 5AM</span></div><div class="fact"><b id="day"></b><span>BUSIEST DAY</span></div><div class="fact"><b id="ipo"></b><span>ITEMS / ORDER</span></div></div>
+<div class="abs row" style="top:1055px"><div class="label">SPEND, MONTH BY MONTH</div><div class="mono" style="font-size:18px" id="hour"></div></div>
+<div class="abs bars" id="bars"></div>
+<div class="abs foot row mono"><span>blinkit wrapped · unofficial</span><span id="foot"></span></div>
+</div>
+<!-- render_card.mjs sets window.PAYLOAD and window.PHOTO before this runs -->
+<script>
+addEventListener("error",e=>window.CARD_ERROR=e.message);
+const P=window.PAYLOAD,$=(i,t)=>document.getElementById(i).textContent=t,inr=n=>Math.round(n).toLocaleString("en-IN");
+$("chip","WRAPPED / "+String(P.year).slice(2));$("persona",P.tag.name);$("total",inr(P.total_spent));
+$("orders",P.order_count+" "+(P.order_count===1?"order":"orders"));$("pace",P.days_covered<60?(P.days_covered?P.days_covered+(P.days_covered===1?" day":" days")+", first to last":"all in one day"):P.orders_per_week+" a week"+(P.days_covered>300?", all year long":""));
+const t=P.most_repeated,f=P.fastest_order,bm=P.monthly[P.busiest_month-1],n=(k,w)=>k===1?w:w+"s";
+const S=t?["YOUR MOST ORDERED",t.name,t.orders+"×","orders"]:f?["YOUR FASTEST DELIVERY",f.product,f.minutes,n(f.minutes,"minute")]
+ :["YOUR BUSIEST MONTH",new Date(2000,bm.m-1).toLocaleString("en",{month:"long"}),bm.orders,n(bm.orders,"order")];
+["sk","sn","sc","su"].forEach((id,i)=>$(id,S[i]));
+const ph=document.getElementById("photo");
+if(t&&window.PHOTO){const i=new Image;i.src=window.PHOTO;ph.append(i)}else ph.textContent=S[1][0];
+$("big","₹"+inr(P.biggest_order.amount));$("streak",P.longest_streak_days);$("sd",P.longest_streak_days===1?"day":"days");$("med",P.median_delivery??"—");
+$("avg","₹"+inr(P.avg_order));$("late",P.late_night_orders);$("of","of "+P.order_count);$("day",P.busiest_weekday.slice(0,3));$("ipo",P.items_per_order);
+$("hour",(P.busiest_hour%12||12)+(P.busiest_hour<12?" am":" pm")+" · busiest hour");
+const max=Math.max(...P.monthly.map(m=>m.spend));
+P.monthly.forEach((m,i)=>{const d=document.createElement("div"),on=m.m===P.busiest_month;d.className="m"+(on?" on":"");
+ if(on){const u=document.createElement("u");u.textContent="₹"+inr(m.spend);d.append(u)}
+ const b=document.createElement("i");b.style.height=Math.max(6,Math.round(94*m.spend/max))+"px";const e=document.createElement("em");e.textContent="JFMAMJJASOND"[i];d.append(b,e);document.getElementById("bars").append(d)});
+$("foot",P.year+" · "+P.order_count+(P.order_count===1?" ORDER":" ORDERS")+" LOGGED");
+Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>0))]).then(()=>window.CARD_READY=true);
+</script></body></html>
