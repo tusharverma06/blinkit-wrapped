@@ -8,4 +8,4 @@
 
 `server/` is the earlier hosted version. The skill does not use it, and its card renderer was never finished.
 
-The card uses Blinkit's logo and is marked "unofficial". It is not made or approved by Blinkit.
+The cards use Blinkit's logo. The `yellow` and `kraft` cards are marked "unofficial"; the `bag` card is not. This project is not made or approved by Blinkit.
