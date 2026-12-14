@@ -56,6 +56,19 @@ body{width:1080px;height:1350px;font-family:var(--sans);color:var(--ink);-webkit
 .m u{text-decoration:none;font-size:15px;color:var(--ink);margin-bottom:6px;white-space:nowrap}
 .m.on i{background:var(--ink)}.m.on em{color:var(--ink)}
 .foot{top:1256px;border-top:1px solid rgba(91,75,18,.28);padding-top:17px;font-size:19px;letter-spacing:.03em}
+/* kraft design: the whole card is printed bag paper, yellow moves to the stat boxes */
+.kraft .card{background:#E9CDA0}
+.kraft .card::before,.kraft .card::after{content:"";position:absolute;inset:0;background:url(art/pattern.webp) 0 110px/1080px auto;opacity:.15}
+.kraft .card::after{z-index:0;opacity:.45;-webkit-mask:linear-gradient(90deg,transparent 48%,#000 78%),linear-gradient(#000 400px,transparent 535px);-webkit-mask-composite:source-in;mask-composite:intersect}
+.kraft .abs{z-index:1}
+.kraft .tile{background:var(--y);box-shadow:0 8px 20px rgba(80,50,10,.2)}
+.kraft .tile::before{display:none}
+.kraft .tile b,.kraft .tile p{text-shadow:none}
+.kraft{--brown:#3d3010;--halo:#E9CDA0}
+.kraft .mono,.kraft .label,.kraft .meta,.kraft .fact span,.kraft .m em,.kraft .m u{text-shadow:0 0 3px var(--halo),0 0 5px var(--halo),0 0 8px var(--halo),0 0 12px var(--halo)}
+.kraft .chip,.kraft .persona{text-shadow:none}
+.kraft .mono,.kraft .fact span,.kraft .m{-webkit-text-stroke:.35px currentColor}
+.kraft .m i{background:#B98F52}.kraft .m.on i{background:#0C831F}
 </style></head><body><div class="card">
 <div class="abs row" style="top:65px"><svg class="logo" viewBox="0 0 114 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Blinkit">
       <path d="M14.3342 7.186C16.2619 7.186 17.9832 7.66644 19.4978 8.62732C21.0262 9.57447 22.2242 10.9197 23.0917 12.663C23.9316 14.3377 24.3516 16.3075 24.3516 18.5724C24.3516 20.7687 23.9316 22.7316 23.0917 24.4612C22.2517 26.1908 21.0675 27.5429 19.5391 28.5175C17.9969 29.5058 16.2619 30 14.3342 30C12.9297 30 11.6078 29.7117 10.3685 29.1352C9.12927 28.5587 8.06901 27.7488 7.18775 26.7056V29.4852H0V0H7.18775V10.4598C8.06901 9.41661 9.12927 8.61359 10.3685 8.05079C11.6078 7.47426 12.9297 7.186 14.3342 7.186ZM12.1861 24.0494C13.2051 24.0494 14.1139 23.8161 14.9125 23.3493C15.7112 22.8826 16.3377 22.2306 16.7921 21.3933C17.2465 20.5697 17.4737 19.6294 17.4737 18.5724C17.4737 17.5429 17.2465 16.6095 16.7921 15.7721C16.3377 14.9348 15.7112 14.2828 14.9125 13.8161C14.1139 13.3493 13.2051 13.116 12.1861 13.116C11.2223 13.116 10.3617 13.3493 9.60432 13.8161C8.84699 14.269 8.2549 14.9073 7.82804 15.731C7.40118 16.5683 7.18775 17.5154 7.18775 18.5724C7.18775 19.6294 7.40118 20.5765 7.82804 21.4139C8.2549 22.2375 8.84699 22.8826 9.60432 23.3493C10.3617 23.8161 11.2223 24.0494 12.1861 24.0494Z" fill="#1F1F1F"/>
@@ -74,34 +87,13 @@ body{width:1080px;height:1350px;font-family:var(--sans);color:var(--ink);-webkit
 <div class="abs total" style="top:316px"><span>₹</span><div id="total"></div></div>
 <div class="abs meta" style="top:490px"><b id="orders"></b> · <span id="pace"></span></div>
 <div class="abs strip"><div class="photo" id="photo"></div><div style="margin-left:26px;min-width:0"><div class="k" id="sk"></div><div class="n" id="sn"></div></div><div class="c"><b id="sc"></b><span id="su"></span></div></div>
-<div class="abs tiles"><div class="tile" style="--art:url(art/haul.webp);--at:78% 0"><b id="big"></b><p>Biggest single<br>order</p></div><div class="tile" style="--art:url(art/doorbell.webp);--at:26% 0"><b><span id="streak"></span><small id="sd"></small></b><p>Longest streak<br>of delivery days</p></div><div class="tile" style="--art:url(art/dash.webp);--at:8% 0"><b><span id="med"></span><small>min</small></b><p>Median time from<br>tap to doorbell</p></div></div>
+<div class="abs tiles"><div class="tile" style="--art:url(art/haul.webp);--at:78% 0"><b class="fit" id="big"></b><p>Biggest single<br>order</p></div><div class="tile" style="--art:url(art/doorbell.webp);--at:26% 0"><b class="fit"><span id="streak"></span><small id="sd"></small></b><p>Longest streak<br>of delivery days</p></div><div class="tile" style="--art:url(art/dash.webp);--at:8% 0"><b class="fit"><span id="med"></span><small>min</small></b><p>Median time from<br>tap to doorbell</p></div></div>
 <div class="abs facts"><div class="fact"><b id="avg"></b><span>AVG ORDER</span></div><div class="fact"><b><span id="late" style="all:unset"></span> <small id="of"></small></b><span>AFTER 11PM / 5AM</span></div><div class="fact"><b id="day"></b><span>BUSIEST DAY</span></div><div class="fact"><b id="ipo"></b><span>ITEMS / ORDER</span></div></div>
 <div class="abs row" style="top:1055px"><div class="label">SPEND, MONTH BY MONTH</div><div class="mono" style="font-size:18px" id="hour"></div></div>
 <div class="abs bars" id="bars"></div>
 <div class="abs foot row mono"><span>blinkit wrapped · unofficial</span><span id="foot"></span></div>
 </div>
-<!-- render_card.mjs sets window.PAYLOAD and window.PHOTO before this runs -->
 <script>
-addEventListener("error",e=>window.CARD_ERROR=e.message);
-const P=window.PAYLOAD,$=(i,t)=>document.getElementById(i).textContent=t,inr=n=>Math.round(n).toLocaleString("en-IN");
-$("chip","WRAPPED / "+String(P.year).slice(2));$("persona",P.tag.name);$("total",inr(P.total_spent));
-$("orders",P.order_count+" "+(P.order_count===1?"order":"orders"));$("pace",P.days_covered<60?(P.days_covered?P.days_covered+(P.days_covered===1?" day":" days")+", first to last":"all in one day"):P.orders_per_week+" a week"+(P.days_covered>300?", all year long":""));
-const t=P.most_repeated,f=P.fastest_order,bm=P.monthly[P.busiest_month-1],n=(k,w)=>k===1?w:w+"s";
-const S=t?["YOUR MOST ORDERED",t.name,t.orders+"×","orders"]:f?["YOUR FASTEST DELIVERY",f.product,f.minutes,n(f.minutes,"minute")]
- :["YOUR BUSIEST MONTH",new Date(2000,bm.m-1).toLocaleString("en",{month:"long"}),bm.orders,n(bm.orders,"order")];
-["sk","sn","sc","su"].forEach((id,i)=>$(id,S[i]));
-const ph=document.getElementById("photo");
-if(t&&window.PHOTO){const i=new Image;i.src=window.PHOTO;ph.append(i)}else ph.textContent=S[1][0];
-$("big","₹"+inr(P.biggest_order.amount));$("streak",P.longest_streak_days);$("sd",P.longest_streak_days===1?"day":"days");$("med",P.median_delivery??"—");
-$("avg","₹"+inr(P.avg_order));$("late",P.late_night_orders);$("of","of "+P.order_count);$("day",P.busiest_weekday.slice(0,3));$("ipo",P.items_per_order);
-$("hour",(P.busiest_hour%12||12)+(P.busiest_hour<12?" am":" pm")+" · busiest hour");
-const max=Math.max(...P.monthly.map(m=>m.spend));
-P.monthly.forEach((m,i)=>{const d=document.createElement("div"),on=m.m===P.busiest_month;d.className="m"+(on?" on":"");
- if(on){const u=document.createElement("u");u.textContent="₹"+inr(m.spend);d.append(u)}
- const b=document.createElement("i");b.style.height=Math.max(6,Math.round(94*m.spend/max))+"px";const e=document.createElement("em");e.textContent="JFMAMJJASOND"[i];d.append(b,e);document.getElementById("bars").append(d)});
-$("foot",P.year+" · "+P.order_count+(P.order_count===1?" ORDER":" ORDERS")+" LOGGED");
-const art=["haul","doorbell","dash"].map(k=>{const i=new Image;i.src="art/"+k+".webp";return i.decode().catch(()=>window.CARD_ERROR="missing artwork: "+k)});
-Promise.all([...art,document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>0))]).then(()=>{
- for(const b of document.querySelectorAll(".tile b")){let z=64;while(b.scrollWidth>b.clientWidth&&z>30){b.style.fontSize=--z+"px";b.style.height="64px";b.style.paddingTop=(64-z)*.8+"px"}} // long amounts shrink to fit
- window.CARD_READY=true});
-</script></body></html>
+if(window.DESIGN==="kraft"){document.body.className="kraft";window.ART=["pattern"]}else window.ART=["haul","doorbell","dash"];
+</script>
+<script src="card.js"></script></body></html>

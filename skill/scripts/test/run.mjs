@@ -85,7 +85,7 @@ assert.equal(only({ orders: plain((i) => ({ names: i % 2 ? ["Maggi Noodles", "Xe
 console.log(`ok  all ${names.length} tags can be won, and overlaps settle as described`);
 
 // 3. Cards draw for odd payloads: one order, no repeats, no delivery times, longest tag.
-const render = (p, n) => { writeFileSync(join(dir, "r.json"), JSON.stringify(p)); const out = join(dir, n); execFileSync("node", [script("render_card.mjs"), "--in", join(dir, "r.json"), "--out", out]); assert(statSync(out).size > 50000); };
+const render = (p, n, design = "yellow") => { writeFileSync(join(dir, "r.json"), JSON.stringify(p)); const out = join(dir, n); execFileSync("node", [script("render_card.mjs"), "--in", join(dir, "r.json"), "--out", out, "--design", design]); assert(statSync(out).size > 50000); };
 const one = stats([order({ at: new Date(YEAR, 5, 1, 1, 5), items: ["Condom"] })]);
 assert.equal(one.tag.name, "Still Warming Up");
 assert.equal(one.fastest_order, null);
@@ -93,7 +93,8 @@ assert.equal(one.biggest_order.date, `${YEAR}-06-01`);
 render(one, "one.png");
 // A window-size mismatch once made about half the cards come out tiled.
 for (let i = 0; i < 6; i++) { render(one, "again.png"); assert(readFileSync(join(dir, "again.png")).equals(readFileSync(join(dir, "one.png"))), "the same card drew differently"); }
-render({ ...priv, tag: { name: names.sort((a, b) => b.length - a.length)[0] }, total_spent: 1234567 }, "long.png");
+const long = { ...priv, tag: { name: names.sort((a, b) => b.length - a.length)[0] }, total_spent: 1234567 };
+for (const design of ["yellow", "kraft", "bag"]) { render(one, `one-${design}.png`, design); render(long, `long-${design}.png`, design); }
 console.log("ok  cards draw");
 
 // 4. The collector against a page that behaves like Blinkit's: it keeps its own

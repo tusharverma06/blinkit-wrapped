@@ -40,6 +40,8 @@ Needs Node 18 or newer and a Chromium-based browser (Chrome, Brave, Edge or Chro
    ```
    node scripts/render_card.mjs --in WORK/payload.json --out blinkit-wrapped-YEAR.png
    ```
+   Add `--design` to change the look: `yellow` (default), `kraft` (the same card on illustrated bag paper) or `bag` (the whole card is a paper bag). Use the one the user asks for.
+
    Look at the image before you show it. Give the user the file and remind them to check it before sharing.
 
 6. **Clean up.** Delete the work folder, also after a failure. Keep only the PNG.

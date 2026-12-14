@@ -1,15 +1,16 @@
 // payload.json -> one 2160x2700 PNG, made on this computer.
 // The only network request is for the product photo, from Blinkit's public image server.
 //
-// Usage: node render_card.mjs --in payload.json --out blinkit-wrapped-2026.png
+// Usage: node render_card.mjs --in payload.json --out blinkit-wrapped-2026.png [--design yellow|kraft|bag]
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { openBrowser } from "./lib/browser.mjs";
 
 const arg = (name) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : undefined; };
-const input = arg("in"), output = arg("out");
-if (!input || !output) { console.error("usage: node render_card.mjs --in payload.json --out card.png"); process.exit(2); }
+const PAGES = { yellow: "card.html", kraft: "card.html", bag: "bag.html" };
+const input = arg("in"), output = arg("out"), design = arg("design") || "yellow";
+if (!input || !output || !Object.hasOwn(PAGES, design)) { console.error("usage: node render_card.mjs --in payload.json --out card.png [--design yellow|kraft|bag]"); process.exit(2); }
 const payload = JSON.parse(readFileSync(input, "utf8"));
 
 async function photo(url) {
@@ -27,8 +28,8 @@ const PHOTO = payload.most_repeated?.image ? await photo(payload.most_repeated.i
 const browser = await openBrowser({ headless: true, size: [1200, 1600] }); // window larger than the card, or the screenshot can come out tiled
 try {
   await browser.send("Emulation.setDeviceMetricsOverride", { width: 1080, height: 1350, deviceScaleFactor: 2, mobile: false });
-  await browser.runBeforePage(`window.PAYLOAD=${JSON.stringify(payload)};window.PHOTO=${JSON.stringify(PHOTO)};`);
-  const { errorText } = await browser.goto(new URL("../assets/card.html", import.meta.url).href);
+  await browser.runBeforePage(`window.PAYLOAD=${JSON.stringify(payload)};window.PHOTO=${JSON.stringify(PHOTO)};window.DESIGN=${JSON.stringify(design)};`);
+  const { errorText } = await browser.goto(new URL(`../assets/${PAGES[design]}`, import.meta.url).href);
   if (errorText) throw new Error(errorText);
   const wait = `new Promise((ok, no) => { const t = Date.now(); (function look() { if (window.CARD_ERROR) return no(new Error(window.CARD_ERROR)); if (window.CARD_READY) return ok(true); if (Date.now() - t > 10000) return no(new Error("the card did not finish drawing")); setTimeout(look, 50); })(); })`;
   await browser.evaluate(wait);

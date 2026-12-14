@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Blinkit Wrapped, bag design</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/Inter-400.woff2)}
+@font-face{font-family:Inter;font-weight:500;src:url(fonts/Inter-500.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/Inter-600.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(fonts/Inter-700.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(fonts/Inter-800.woff2)}
+/* the rupee sign lives in the latin-ext files */
+@font-face{font-family:InterExt;font-weight:400;src:url(fonts/Inter-ext-400.woff2)}
+@font-face{font-family:InterExt;font-weight:700;src:url(fonts/Inter-ext-700.woff2)}
+@font-face{font-family:InterExt;font-weight:800;src:url(fonts/Inter-ext-800.woff2)}
+@font-face{font-family:JBM;font-weight:400;src:url(fonts/JetBrainsMono-400.woff2)}
+:root{--y:#F8CB46;--ink:#1F1F1F;--green:#0C831F;--paper:#DDB989;--fold:#C79F6B;--sans:Inter,InterExt,sans-serif;--mono:JBM,Inter,InterExt,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1350px;font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+.card{position:relative;width:1080px;height:1350px;overflow:hidden;background:#F7F3EA}
+.handle{position:absolute;left:340px;top:22px;width:400px;height:110px}
+.bag{position:absolute;left:36px;top:108px;width:1008px;height:1218px;background:
+ linear-gradient(90deg,rgba(120,80,30,.22),rgba(255,240,210,.18) 14px,transparent 30px,transparent 976px,rgba(255,240,210,.16) 994px,rgba(120,80,30,.26)),
+ linear-gradient(180deg,rgba(255,245,220,.35),transparent 60px,transparent 1150px,rgba(120,80,30,.2)),var(--paper);
+ box-shadow:0 18px 30px -12px rgba(70,45,10,.45),0 2px 4px rgba(70,45,10,.3);border-radius:3px 3px 6px 6px}
+.grain{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;opacity:.5}
+.abs{position:absolute;left:48px;right:48px}
+.c{text-align:center}
+.mono{font-family:var(--mono)}
+.logo{height:54px}
+.kick{font-size:23px;font-weight:700;letter-spacing:-.01em}
+.persona{display:inline-flex;align-items:center;gap:16px;height:66px;padding:0 34px;background:var(--green);color:#F3DDB8;border-radius:99px;font-size:34px;font-weight:700;letter-spacing:-.015em}
+.persona svg{width:22px;height:22px;fill:var(--y)}
+.total{display:flex;justify-content:safe center;white-space:nowrap;align-items:flex-start;font-weight:800;font-size:138px;line-height:1;letter-spacing:-.05em}
+.total span{font-size:.536em;margin:.12em .13em 0 0;letter-spacing:0;line-height:1}
+.meta{font-size:26px;font-weight:500}
+.side{position:absolute}
+.panel{position:absolute;border:3px solid var(--ink);border-radius:5px;overflow:hidden}
+.strip{display:flex;align-items:center;padding:0 26px 0 14px;background:var(--ink);color:#F3DDB8}
+.photo{width:100px;height:100px;border-radius:4px;background:#fff;flex:none;display:grid;place-items:center;overflow:hidden;color:var(--green);font-size:54px;font-weight:800}
+.photo img{width:96px;height:96px;object-fit:contain}
+.strip .k{font:400 16.5px var(--mono);letter-spacing:.12em;color:#c9ab7c;margin-bottom:7px}
+.strip .n{font-size:30px;font-weight:700;line-height:1.14;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.strip .q{margin-left:auto;text-align:right;flex:none;padding-left:20px}
+.strip .q b{display:block;font-size:62px;line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--y)}
+.strip .q span{display:block;margin-top:5px;font:400 17px var(--mono);color:#c9ab7c}
+.scene{width:447px;height:196px}
+.scene img{position:absolute}
+.scene b{position:absolute;left:20px;top:20px;width:212px;font-size:60px;line-height:1;font-weight:800;letter-spacing:-.045em;white-space:nowrap}
+.scene small{font-size:25px;letter-spacing:-.01em;margin-left:5px}
+.scene p{position:absolute;left:20px;bottom:18px;font-size:21px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);border:3px solid var(--ink);border-radius:5px;height:62px}
+.fact{display:flex;align-items:center;justify-content:center;gap:12px;border-left:3px solid var(--ink)}
+.fact:first-child{border:0}
+.fact b{font-size:31px;font-weight:800;letter-spacing:-.03em}
+.fact span{font-size:19px;font-weight:600}
+.bars{height:142px;display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.m{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:17px;font-weight:700}
+.m i{width:100%;border:3px solid var(--ink);border-radius:2px;min-height:9px;background:repeating-linear-gradient(135deg,var(--ink) 0 1.5px,transparent 1.5px 8px)}
+.m em{font-style:normal;margin-top:7px;line-height:20px}
+.m u{text-decoration:none;font-size:17px;font-weight:700;margin-bottom:5px;white-space:nowrap}
+.m.on i{background:var(--green)}
+.foot{display:flex;justify-content:space-between;font-size:17px;letter-spacing:.02em}
+</style></head><body><div class="card">
+<svg class="handle" viewBox="0 0 400 110"><g fill="#CBA06A" stroke="#A67C47" stroke-width="1.5" stroke-linejoin="round"><path d="M52 110V44L96 6H304L348 44V110H312V56L290 40H110L88 56V110Z"/></g><path d="M52 44 88 56M96 6l14 34M304 6l-14 34M348 44l-36 12" stroke="#A67C47" stroke-width="1.5"/></svg>
+<div class="bag">
+<svg class="grain"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".8 .55" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .4  0 0 0 0 .25  0 0 0 0 .08  0 1.1 0 0 -.48"/></filter><filter id="w"><feTurbulence type="fractalNoise" baseFrequency=".006 .004" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .1  1.1 0 0 0 -.42"/></filter><rect width="100%" height="100%" filter="url(#w)"/><rect width="100%" height="100%" filter="url(#g)"/></svg>
+<div class="abs c" style="top:30px"><svg class="logo" viewBox="0 0 114 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Blinkit">
+      <path d="M14.3342 7.186C16.2619 7.186 17.9832 7.66644 19.4978 8.62732C21.0262 9.57447 22.2242 10.9197 23.0917 12.663C23.9316 14.3377 24.3516 16.3075 24.3516 18.5724C24.3516 20.7687 23.9316 22.7316 23.0917 24.4612C22.2517 26.1908 21.0675 27.5429 19.5391 28.5175C17.9969 29.5058 16.2619 30 14.3342 30C12.9297 30 11.6078 29.7117 10.3685 29.1352C9.12927 28.5587 8.06901 27.7488 7.18775 26.7056V29.4852H0V0H7.18775V10.4598C8.06901 9.41661 9.12927 8.61359 10.3685 8.05079C11.6078 7.47426 12.9297 7.186 14.3342 7.186ZM12.1861 24.0494C13.2051 24.0494 14.1139 23.8161 14.9125 23.3493C15.7112 22.8826 16.3377 22.2306 16.7921 21.3933C17.2465 20.5697 17.4737 19.6294 17.4737 18.5724C17.4737 17.5429 17.2465 16.6095 16.7921 15.7721C16.3377 14.9348 15.7112 14.2828 14.9125 13.8161C14.1139 13.3493 13.2051 13.116 12.1861 13.116C11.2223 13.116 10.3617 13.3493 9.60432 13.8161C8.84699 14.269 8.2549 14.9073 7.82804 15.731C7.40118 16.5683 7.18775 17.5154 7.18775 18.5724C7.18775 19.6294 7.40118 20.5765 7.82804 21.4139C8.2549 22.2375 8.84699 22.8826 9.60432 23.3493C10.3617 23.8161 11.2223 24.0494 12.1861 24.0494Z" fill="#1F1F1F"/>
+      <path d="M25.3356 29.4852V0H32.5233V29.4852H25.3356Z" fill="#1F1F1F"/>
+      <path d="M34.5607 29.4852V7.68016H41.7071V29.4852H34.5607Z" fill="#1F1F1F"/>
+      <path d="M57.2319 7.186C58.7603 7.186 60.1372 7.5429 61.3627 8.25669C62.5882 8.95676 63.5521 9.94509 64.2544 11.2217C64.9291 12.512 65.2664 13.9739 65.2664 15.6074V29.4852H58.4092V17.2135C58.4092 16.4173 58.2508 15.7104 57.9341 15.0927C57.6312 14.4612 57.1974 13.9739 56.6329 13.6307C56.0821 13.2876 55.4349 13.116 54.6914 13.116C53.9891 13.116 53.3419 13.2876 52.7498 13.6307C52.1577 13.9602 51.6965 14.4132 51.366 14.9897C51.0218 15.5388 50.8496 16.1839 50.8496 16.9252L50.8083 29.4852H43.6619V7.68016H50.8083V10.1716C51.483 9.23816 52.3849 8.51064 53.5141 7.98902C54.6432 7.45367 55.8824 7.186 57.2319 7.186Z" fill="#1F1F1F"/>
+      <path d="M81.0597 17.2135L89.1769 29.4852H81.0597L76.3091 21.7639L74.1198 24.2965V29.4852H66.932V0H74.1198V16.2869L81.0184 7.68016H89.1356L81.0597 17.2135Z" fill="#1F1F1F"/>
+      <path d="M34.5569 0.00232667H41.7267V5.59207H34.5569V0.00232667Z" fill="#1F1F1F"/>
+      <path d="M90.3176 29.4198V7.61479H97.464V29.4198H90.3176Z" fill="#0C831F"/>
+      <path d="M112.575 23.2634L114 27.855C113.353 28.4727 112.534 28.9737 111.542 29.3581C110.564 29.7424 109.607 29.9346 108.671 29.9346C107.322 29.9346 106.117 29.6395 105.057 29.0492C103.996 28.4452 103.17 27.6079 102.578 26.5372C101.986 25.494 101.69 24.2929 101.69 22.9339V13.3183H98.819V7.61479H101.69V0.00241089H108.547V7.61479H113.071V13.3183H108.547V21.6161C108.547 22.3162 108.733 22.8859 109.105 23.3251C109.477 23.7644 109.952 23.984 110.53 23.984C110.943 23.984 111.329 23.9223 111.687 23.7987C112.045 23.6752 112.341 23.4967 112.575 23.2634Z" fill="#0C831F"/>
+      <path d="M90.2609 0.00241089H97.4307V5.59215H90.2609V0.00241089Z" fill="#0C831F"/>
+    </svg></div>
+<div class="abs c kick" style="top:93px">Your <span id="year"></span>, all in one bag</div>
+<img class="side" src="art/nani.webp" style="left:50px;top:199px;height:210px"><img class="side" src="art/kid.webp" style="right:52px;top:203px;height:206px">
+<div class="abs c" style="top:139px"><div class="persona"><svg viewBox="0 0 24 24"><path d="M12 0Q13 11 24 12 13 13 12 24 11 13 0 12 11 11 12 0Z"/></svg><span id="persona"></span><svg viewBox="0 0 24 24"><path d="M12 0Q13 11 24 12 13 13 12 24 11 13 0 12 11 11 12 0Z"/></svg></div></div>
+<div class="abs total fit" style="top:213px;left:248px;right:248px"><span>₹</span><div id="total"></div></div>
+<div class="abs c meta" style="top:361px">spent on <b id="orders"></b> · <span id="pace"></span></div>
+<div class="panel strip" style="left:48px;right:48px;top:406px;height:124px"><div class="photo" id="photo"></div><div style="margin-left:22px;min-width:0"><div class="k" id="sk"></div><div class="n" id="sn"></div></div><div class="q"><b id="sc"></b><span id="su"></span></div></div>
+<div class="panel scene" style="left:48px;top:544px"><img src="art/scene-haul.webp" style="right:4px;top:2px;height:188px"><b class="fit" id="big"></b><p>Biggest single<br>order</p></div>
+<div class="panel scene" style="right:48px;top:544px"><img src="art/scene-doorbell.webp" style="right:6px;bottom:-4px;height:192px"><b class="fit"><span id="streak"></span><small id="sd"></small></b><p>Longest streak<br>of delivery days</p></div>
+<div class="panel scene" style="left:48px;top:754px"><img src="art/scene-dash.webp" style="right:0;bottom:2px;height:186px"><b class="fit"><span id="med"></span><small>min</small></b><p>Usual time from<br>tap to doorbell</p></div>
+<div class="panel scene" style="right:48px;top:754px"><img src="art/fridge.webp" style="right:22px;bottom:4px;height:178px"><img src="art/moon.webp" style="left:196px;top:84px;height:48px"><b class="fit"><span id="late"></span><small id="of"></small></b><p>Orders between<br>11 pm and 5 am</p></div>
+<div class="abs facts" style="top:964px"><div class="fact"><b id="avg"></b><span>average order</span></div><div class="fact"><b id="day"></b><span>busiest day</span></div><div class="fact"><b id="ipo"></b><span>items an order</span></div></div>
+<div class="abs" style="top:1037px;font-size:18px;font-weight:700;letter-spacing:.1em">SPEND, MONTH BY MONTH</div>
+<div class="abs bars" id="bars" style="top:1041px"></div>
+<div class="abs foot mono" style="top:1189px"><span>blinkit wrapped · unofficial</span><span id="foot"></span></div>
+</div></div>
+<script>window.ART=["nani","kid","scene-haul","scene-doorbell","scene-dash","fridge","moon"];window.BAR_HEIGHT=68;window.SHORT=1</script>
+<script src="card.js"></script></body></html>
