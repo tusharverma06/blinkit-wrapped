@@ -82,6 +82,8 @@ assert.equal(one.tag.name, "Still Warming Up");
 assert.equal(one.fastest_order, null);
 assert.equal(one.biggest_order.date, `${YEAR}-06-01`);
 render(one, "one.png");
+// A window-size mismatch once made about half the cards come out tiled.
+for (let i = 0; i < 6; i++) { render(one, "again.png"); assert(readFileSync(join(dir, "again.png")).equals(readFileSync(join(dir, "one.png"))), "the same card drew differently"); }
 render({ ...priv, tag: { name: names.sort((a, b) => b.length - a.length)[0] }, total_spent: 1234567 }, "long.png");
 console.log("ok  cards draw");
 

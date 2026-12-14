@@ -24,7 +24,7 @@ async function photo(url) {
 }
 
 const PHOTO = payload.most_repeated?.image ? await photo(payload.most_repeated.image) : null;
-const browser = await openBrowser({ headless: true });
+const browser = await openBrowser({ headless: true, size: [1200, 1600] }); // window larger than the card, or the screenshot can come out tiled
 try {
   await browser.send("Emulation.setDeviceMetricsOverride", { width: 1080, height: 1350, deviceScaleFactor: 2, mobile: false });
   await browser.runBeforePage(`window.PAYLOAD=${JSON.stringify(payload)};window.PHOTO=${JSON.stringify(PHOTO)};`);
@@ -32,7 +32,8 @@ try {
   if (errorText) throw new Error(errorText);
   const wait = `new Promise((ok, no) => { const t = Date.now(); (function look() { if (window.CARD_ERROR) return no(new Error(window.CARD_ERROR)); if (window.CARD_READY) return ok(true); if (Date.now() - t > 10000) return no(new Error("the card did not finish drawing")); setTimeout(look, 50); })(); })`;
   await browser.evaluate(wait);
-  const { data } = await browser.send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 1080, height: 1350, scale: 1 } });
+  await browser.evaluate("new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(true))))");
+  const { data } = await browser.send("Page.captureScreenshot", { format: "png" });
   writeFileSync(output, Buffer.from(data, "base64"));
   console.log(resolve(output));
 } catch (e) {
