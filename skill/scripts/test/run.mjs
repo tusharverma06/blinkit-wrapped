@@ -85,7 +85,7 @@ assert.equal(only({ orders: plain((i) => ({ names: i % 2 ? ["Maggi Noodles", "Xe
 console.log(`ok  all ${names.length} tags can be won, and overlaps settle as described`);
 
 // 3. Cards draw for odd payloads: one order, no repeats, no delivery times, longest tag.
-const render = (p, n, design = "yellow") => { writeFileSync(join(dir, "r.json"), JSON.stringify(p)); const out = join(dir, n); execFileSync("node", [script("render_card.mjs"), "--in", join(dir, "r.json"), "--out", out, "--design", design]); assert(statSync(out).size > 50000); };
+const render = (p, n, design = "bag") => { writeFileSync(join(dir, "r.json"), JSON.stringify(p)); const out = join(dir, n); execFileSync("node", [script("render_card.mjs"), "--in", join(dir, "r.json"), "--out", out, "--design", design]); assert(statSync(out).size > 50000); };
 const one = stats([order({ at: new Date(YEAR, 5, 1, 1, 5), items: ["Condom"] })]);
 assert.equal(one.tag.name, "Still Warming Up");
 assert.equal(one.fastest_order, null);

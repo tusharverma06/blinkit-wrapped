@@ -33,13 +33,6 @@ body{width:1080px;height:1350px;font-family:var(--sans);color:var(--ink);-webkit
 .side{position:absolute}
 .panel{position:absolute;border:3px solid var(--ink);border-radius:5px;overflow:hidden}
 .strip{display:flex;align-items:center;padding:0 26px 0 14px;background:var(--ink);color:#F3DDB8}
-.clear .strip{background:none;color:var(--ink)}
-.clear .strip .k,.clear .strip .q span{color:#5b4320}
-.clear .strip .q b{color:var(--green)}
-.green .strip{background:var(--green);color:#FFF4DC}
-.green .strip .k,.green .strip .q span{color:#E9E3B8}
-.gray .strip{background:rgba(48,48,48,.88);border-color:transparent}
-.gray .strip .k,.gray .strip .q span{color:#dcc196}
 .photo{width:100px;height:100px;border-radius:4px;background:#fff;flex:none;display:grid;place-items:center;overflow:hidden;color:var(--green);font-size:54px;font-weight:800}
 .photo img{width:96px;height:96px;object-fit:contain}
 .strip .k{font:400 16.5px var(--mono);letter-spacing:.12em;color:#c9ab7c;margin-bottom:7px}
@@ -92,5 +85,5 @@ body{width:1080px;height:1350px;font-family:var(--sans);color:var(--ink);-webkit
 <div class="abs" style="top:1046px;font-size:18px;font-weight:700;letter-spacing:.1em">SPEND, MONTH BY MONTH</div>
 <div class="abs bars" id="bars" style="top:1050px"></div>
 </div></div>
-<script>document.body.className=window.STRIP||"";window.ART=["nani","kid","scene-haul","scene-doorbell","scene-dash","fridge","moon"];window.BAR_HEIGHT=68</script>
+<script>window.ART=["nani","kid","scene-haul","scene-doorbell","scene-dash","fridge","moon"];window.BAR_HEIGHT=68</script>
 <script src="card.js"></script></body></html>
