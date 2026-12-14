@@ -1,7 +1,11 @@
 // The tag that sits where a name would go on the card.
 //
-// Every tag has a bar. A shopper gets the tag whose bar they clear by the
-// biggest margin, so one common habit does not swallow everybody.
+// How overlaps are settled, in order:
+// 1. Score: 1 at the tag's bar, 2 at "full marks", never more. Full marks is
+//    twice the bar, or halfway from the bar to 100% for high percentages. This
+//    stops low-bar tags from winning just because 5% is easy to beat 4 times over.
+// 2. Same score: the tag fewer people are likely to earn (RARITY, our estimate).
+// 3. Still level: the bigger raw margin, then the order in TAGS.
 // To add or change a tag, edit TAGS. Keep names to 20 characters or fewer.
 
 const MAX_NAME = 20;
@@ -97,10 +101,20 @@ export const TAGS = [
   item("Ten-Step Routine", 10, "skin and hair care", "serum|sunscreen|moisturiser|moisturizer|face wash|facewash|toner|face mask|sheet mask|hair mask|shampoo|conditioner|body lotion"),
   item("Xerox Royalty", 10, "printouts", "single side|double side|print ?out|photocopy|xerox|passport photo"),
   item("Lost The Charger", 5, "chargers, cables and batteries", "charger|cable|earphone|adapter|power bank|battery|batteries|extension board"),
-  item("House Party HQ", 6, "ice, mixers and party cups", "ice cube|party ice|tonic water|ginger ale|club soda|paper cup|disposable glass|party"),
+  item("House Party HQ", 6, "ice, mixers and party cups", "ice cube|party ice|tonic water|ginger ale|club soda|paper cup|disposable glass|party cup|party popper"),
   item("Pet's Unpaid Intern", 8, "pet food", "dog food|cat food|pedigree|whiskas|drools|cat litter|dog treat|cat treat|pet food|royal canin"),
   item("Tiny Boss's Staff", 10, "baby supplies", "diaper|pampers|huggies|mamypoko|baby wipe|baby food|cerelac|baby lotion|baby powder|infant", "adult"),
 ];
+
+// 5 = very few people earn it, 1 = many do. Estimates: correct them with real results.
+const RARITY = {
+  5: ["3 AM Philosopher", "Rooster Rival", "Basically Staff", "Streak Freak", "Patience Champ", "Payday Royalty", "Xerox Royalty", "House Party HQ", "Nariyal Negotiator", "Commitment Issues"],
+  4: ["Lakh Laga Diya", "Doorbell DJ", "Weekend Warlord", "Monsoon Hermit", "Too Hot To Step Out", "Razai Resident", "Trolley Tetris", "Pet's Unpaid Intern", "Tiny Boss's Staff", "Battery At 1%", "Makhana Mogul", "Mithai Mantri", "Lost The Charger", "Protein Baron", "Aam Admirer", "Oats & Prayers", "One True Love"],
+  3: ["Midnight Muncher", "Chai O'Clock Club", "Lunch Break Looter", "Monday Survivor", "Friday Fridge Raid", "Ghosted, Came Back", "Forgot The Dhania", "Zero Sugar Zealot", "Caffeine Cartel", "Kadak Chai Club", "Air Fryer Alumni", "Ten-Step Routine", "Phenyl Philosopher", "Big Cart Energy", "Cart Goes Boom", "One-Month Wonder", "Dark Store Roomie", "Repeat Offender", "Namkeen Nawab"],
+  2: ["Dinner Panic", "Working From Cart", "Rare Sighting", "Chillar Champion", "Handling Fee Hero", "Fizz Minister", "Cocoa Criminal", "Brain Freeze Boss", "Noodle Ninja", "Paneer Patriot", "Anda Agent", "Dahi Diplomat", "Vitamin See", "Ghar Ka Manager"],
+  1: ["Just One Thing", "Chips Sommelier", "Doodh Dependent", "Bread Winner", "Sabzi Mandi Boss"],
+};
+const rarityOf = Object.fromEntries(Object.entries(RARITY).flatMap(([n, names]) => names.map((name) => [name, +n])));
 
 export const FALLBACKS = {
   few: { name: "Still Warming Up", when: `fewer than ${MIN_ORDERS} orders in the year` },
@@ -109,6 +123,13 @@ export const FALLBACKS = {
 
 for (const t of [...TAGS, ...Object.values(FALLBACKS)]) {
   if ([...t.name].length > MAX_NAME) throw new Error(`tag too long: ${t.name}`);
+}
+for (const t of TAGS) if (!rarityOf[t.name]) throw new Error(`tag has no rarity: ${t.name}`);
+
+function score(value, bar) {
+  if (!(value >= bar)) return 0;
+  const full = bar < 1 ? Math.min(bar * 2, (bar + 1) / 2) : bar * 2; // bars below 1 are shares
+  return 1 + Math.min(1, (value - bar) / (full - bar));
 }
 
 // facts: see buildFacts in wrapped_stats.mjs. Returns every tag earned, strongest first.
@@ -121,8 +142,12 @@ export function rankTags(facts) {
       return hits >= MIN_HITS ? hits / facts.count : 0;
     },
   };
-  const earned = TAGS.map((t) => ({ name: t.name, when: t.when, strength: t.value(f) / t.bar }))
+  const level = (a, b) => Math.abs(a - b) < 1e-9;
+  const earned = TAGS.map((t) => {
+    const value = t.value(f);
+    return { name: t.name, when: t.when, strength: score(value, t.bar), rarity: rarityOf[t.name], margin: value / t.bar };
+  })
     .filter((t) => t.strength >= 1)
-    .sort((a, b) => b.strength - a.strength);
+    .sort((a, b) => (level(a.strength, b.strength) ? b.rarity - a.rarity || b.margin - a.margin : b.strength - a.strength));
   return earned.length ? earned : [{ ...FALLBACKS.none, strength: 1 }];
 }

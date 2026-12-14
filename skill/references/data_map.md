@@ -37,10 +37,11 @@ Source key:
 ## Tag rules
 
 - All tags and their bars are in `scripts/lib/tags.js`. Names are 20 characters or fewer, so they fit the card.
-- Each tag has a bar. The shopper gets the tag whose bar they clear by the biggest margin.
+- Each tag has a bar. Clearing it scores 1, rising to a maximum of 2 at full marks (twice the bar, or halfway to 100% for high percentages). The highest score wins.
+- Equal scores go to the tag fewer people are likely to earn (`RARITY` in the same file), then to the bigger raw margin.
 - A percentage tag also needs at least 3 matching orders.
 - Fewer than 8 orders in the year gives "Still Warming Up". No bar cleared gives "Suspiciously Normal".
-- The bars are estimates from one real account. Adjust them once more people have tried the skill.
+- The bars and rarity ranks are estimates from one real account. Adjust them once more people have tried the skill.
 
 ## Private items
 

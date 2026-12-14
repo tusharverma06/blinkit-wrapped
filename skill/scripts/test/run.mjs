@@ -1,4 +1,5 @@
 // Offline checks: node scripts/test/run.mjs
+// Add WINDOW=1 to also run the minimised-window check, which opens a real window.
 // Uses made-up orders and a local copy of how the orders page behaves.
 process.env.TZ = "Asia/Kolkata";
 import assert from "node:assert/strict";
@@ -7,6 +8,7 @@ import { createServer } from "node:http";
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { openBrowser, sleep } from "../lib/browser.mjs";
 import { isPrivate } from "../lib/private_items.js";
 import { FALLBACKS, TAGS, rankTags } from "../lib/tags.js";
 
@@ -73,7 +75,14 @@ const wins = {
   "Pet's Unpaid Intern": buys("Pedigree Dog Food"), "Tiny Boss's Staff": buys("Pampers Diaper Pants"),
 };
 for (const t of TAGS) assert.equal(wins[t.name], t.name);
-console.log(`ok  all ${names.length} tags can be won`);
+// Overlaps: a 5% bar beaten 4x must not outrank a shopper who is all weekend.
+const mix = (n, name) => (i) => (i % 100 < n ? [name] : ["Plain Thing"]);
+const weekend = (i) => (i % 2 ? 0 : 6);
+assert.equal(only({ orders: plain((i) => ({ weekday: weekend(i), names: mix(8, "USB Cable")(i) })) }), "Weekend Warlord");
+assert.equal(only({ distinctShare: 0.97, orders: plain((i) => ({ names: mix(30, "Amul Milk")(i) })) }), "Commitment Issues");
+// Both at full marks: the rarer tag wins, whichever margin is bigger.
+assert.equal(only({ orders: plain((i) => ({ names: i % 2 ? ["Maggi Noodles", "Xerox"] : ["Maggi Noodles"] })) }), "Xerox Royalty");
+console.log(`ok  all ${names.length} tags can be won, and overlaps settle as described`);
 
 // 3. Cards draw for odd payloads: one order, no repeats, no delivery times, longest tag.
 const render = (p, n) => { writeFileSync(join(dir, "r.json"), JSON.stringify(p)); const out = join(dir, n); execFileSync("node", [script("render_card.mjs"), "--in", join(dir, "r.json"), "--out", out]); assert(statSync(out).size > 50000); };
@@ -113,7 +122,7 @@ const server = createServer((q, r) => {
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const collect = (out) => new Promise((done) => {
-  const p = spawn("node", [script("capture.mjs"), "--year", YEAR, "--out", out, "--url", `http://127.0.0.1:${server.address().port}/account/orders`, "--stall", "6000"]);
+  const p = spawn("node", [script("capture.mjs"), "--year", YEAR, "--out", out, "--url", `http://127.0.0.1:${server.address().port}/account/orders`, "--stall", "6000"], { env: { ...process.env, WRAPPED_TEST: "1" } });
   let text = ""; p.stdout.on("data", (d) => (text += d)); p.stderr.on("data", (d) => (text += d)); p.on("exit", (code) => done({ code, text }));
 });
 const full = await collect(join(dir, "full.json"));
@@ -125,6 +134,23 @@ served = 0; stallAfter = 2;
 const cut = await collect(join(dir, "cut.json"));
 assert.equal(cut.code, 3, cut.text);
 console.log("ok  collector signs in, scrolls, stops at the right year, and reports a cut-off run");
+
+// 5. People cover or minimise the window while it works; the page must keep scrolling.
+if (process.env.WINDOW) {
+const win = await openBrowser();
+try {
+  await win.goto("data:text/html,<body style='height:9000px'><script>n=0;addEventListener('scroll',()=>n++)</script>");
+  await sleep(1000);
+  const { targetInfos } = await win.send("Target.getTargets", {}, undefined);
+  const { windowId } = await win.send("Browser.getWindowForTarget", { targetId: targetInfos.find((t) => t.type === "page").targetId }, undefined);
+  await win.send("Browser.setWindowBounds", { windowId, bounds: { windowState: "minimized" } }, undefined);
+  await sleep(1500);
+  await win.evaluate("n = 0; scrollTo(0, 5000)");
+  await sleep(1000);
+  assert((await win.evaluate("n")) > 0, "a minimised window stopped scrolling");
+} finally { await win.close(); }
+console.log("ok  a minimised window keeps loading");
+}
 
 server.close(); server.closeAllConnections();
 if (process.env.KEEP) console.log(dir); else rmSync(dir, { recursive: true, force: true });

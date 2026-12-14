@@ -4,7 +4,7 @@
 
 - `scripts/capture.mjs` collects the orders, `scripts/wrapped_stats.mjs` does the maths, `scripts/render_card.mjs` draws the PNG.
 - Tags: `scripts/lib/tags.js`. Items kept off the card: `scripts/lib/private_items.js`. Design: `assets/card.html`.
-- Tests: `node skill/scripts/test/run.mjs` (no Blinkit account needed; a browser window opens twice).
+- Tests: `node skill/scripts/test/run.mjs` (no Blinkit account needed, no windows open; add `WINDOW=1` to also check a minimised window).
 
 `server/` is the earlier hosted version. The skill does not use it, and its card renderer was never finished.
 

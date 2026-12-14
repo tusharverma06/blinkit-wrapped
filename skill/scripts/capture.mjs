@@ -55,7 +55,7 @@ function progress() {
 
 let browser;
 try {
-  browser = await openBrowser();
+  browser = await openBrowser({ headless: !!process.env.WRAPPED_TEST }); // tests run without a window
   const { evaluate, goto, runBeforePage } = browser;
   const drain = async () => keep(await evaluate("(window.__wrappedPages || []).splice(0)").catch((e) => { if (/closed/.test(e.message)) throw e; return []; }));
   await runBeforePage(interceptor);

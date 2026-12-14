@@ -103,6 +103,9 @@ export async function openBrowser({ headless = false, size = [1200, 900] } = {})
     if (!page) throw new Error("the browser did not open a page");
     ({ sessionId } = await send("Target.attachToTarget", { targetId: page.targetId, flatten: true }, undefined));
     await send("Page.enable");
+    // A covered or minimised window gets no scroll events, so the orders page stops
+    // loading. This keeps the page running as if it were in front.
+    await send("Emulation.setFocusEmulationEnabled", { enabled: true });
   } catch (e) {
     await close();
     throw e;
