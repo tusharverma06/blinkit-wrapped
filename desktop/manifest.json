@@ -1,0 +1,23 @@
+{
+  "manifest_version": "0.3",
+  "name": "blinkit-wrapped",
+  "display_name": "Blinkit Wrapped",
+  "version": "0.2.0",
+  "description": "Your year of Blinkit orders on one paper bag card, made on your computer.",
+  "long_description": "Ask Claude for your Blinkit Wrapped. A separate browser window opens, you sign in to your own Blinkit account with your phone number and the code Blinkit texts you, and Claude hands back one card: total spent, orders, streaks, most-ordered item and a tag you have to live with. Everything runs on your computer. Nothing is sent to any server, and the order data is deleted as soon as the card is drawn. Needs Chrome, Brave, Edge or Chromium. Unofficial fan project, not made by Blinkit.",
+  "author": { "name": "tusharverma06", "url": "https://github.com/tusharverma06" },
+  "repository": { "type": "git", "url": "https://github.com/tusharverma06/blinkit-wrapped" },
+  "homepage": "https://github.com/tusharverma06/blinkit-wrapped",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.mjs",
+    "mcp_config": { "command": "node", "args": ["${__dirname}/server/index.mjs"] }
+  },
+  "tools": [
+    { "name": "start_blinkit_wrapped", "description": "Opens a Blinkit sign-in window on your computer and starts reading this year's orders." },
+    { "name": "check_blinkit_wrapped", "description": "Returns the finished card, or what is still happening." }
+  ],
+  "keywords": ["blinkit", "wrapped", "year in review"],
+  "compatibility": { "platforms": ["darwin", "win32", "linux"], "runtimes": { "node": ">=18.0.0" } }
+}

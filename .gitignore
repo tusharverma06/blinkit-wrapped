@@ -10,3 +10,9 @@ node_modules/
 .DS_Store
 !skill/scripts/test/sample_captures.json
 !docs/*.jpg
+
+# built files
+dist/
+desktop/server/skill/
+*.mcpb
+!desktop/icon.png

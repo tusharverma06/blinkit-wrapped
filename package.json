@@ -1,0 +1,10 @@
+{
+  "name": "blinkit-wrapped",
+  "version": "0.2.0",
+  "description": "Your year of Blinkit orders on one shareable card, made on your own computer.",
+  "type": "module",
+  "bin": { "blinkit-wrapped": "skill/scripts/wrapped.mjs" },
+  "files": ["skill/SKILL.md", "skill/references/", "skill/scripts/", "skill/assets/", "!skill/scripts/test/"],
+  "engines": { "node": ">=18" },
+  "repository": { "type": "git", "url": "git+https://github.com/tusharverma06/blinkit-wrapped.git" }
+}

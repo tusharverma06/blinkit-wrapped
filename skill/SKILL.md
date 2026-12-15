@@ -9,6 +9,17 @@ Makes one PNG card on the user's own computer. Order data and stats are not uplo
 
 Needs Node 18 or newer and a Chromium-based browser (Chrome, Brave, Edge or Chromium).
 
+## First: can you run it here?
+
+Blinkit blocks cloud computers, so this only works on the user's own laptop.
+
+- **You have a `start_blinkit_wrapped` tool:** use it instead of the steps below. Call it, tell the user to sign in in the window that opens, then call `check_blinkit_wrapped` until the card comes back.
+- **You can run commands on the user's own computer** (Claude Code, Codex, Cursor and similar): follow the steps below. The shortcut `node scripts/wrapped.mjs --year YEAR` does steps 2 to 6 in one go.
+- **Your code runs in a cloud sandbox** (claude.ai, the Claude phone apps, or a Claude Desktop chat without the tool above): don't try. Tell the user:
+
+  > I can't make your Blinkit Wrapped here: Blinkit blocks cloud computers, so it has to run on your own laptop. It doesn't work on phones.
+  > On a Mac or Windows laptop: install the free [Claude Desktop app](https://claude.ai/download), download [blinkit-wrapped.mcpb](https://github.com/tusharverma06/blinkit-wrapped/releases/latest/download/blinkit-wrapped.mcpb) and double-click it, then ask Claude Desktop "make my Blinkit Wrapped" in a new chat. Works on the free plan.
+
 ## Rules (non-negotiable)
 
 - Only read orders from the user's own Blinkit account, signed in by the user.

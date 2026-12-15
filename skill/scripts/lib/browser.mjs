@@ -83,7 +83,9 @@ export async function openBrowser({ headless = false, size = [1200, 900] } = {})
     child.stdio[3].write(`${JSON.stringify({ id, method, params, sessionId: session })}\0`);
   });
 
+  const onSignal = () => close().finally(() => process.exit(130));
   const close = async () => {
+    for (const sig of ["SIGINT", "SIGTERM"]) process.off(sig, onSignal);
     if (!closed) {
       const gone = new Promise((r) => child.once("exit", r));
       send("Browser.close").catch(() => {});
@@ -92,7 +94,7 @@ export async function openBrowser({ headless = false, size = [1200, 900] } = {})
     }
     rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   };
-  for (const sig of ["SIGINT", "SIGTERM"]) process.once(sig, () => close().finally(() => process.exit(130)));
+  for (const sig of ["SIGINT", "SIGTERM"]) process.once(sig, onSignal);
 
   try {
     let page;
